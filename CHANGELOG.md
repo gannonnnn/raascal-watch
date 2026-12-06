@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 · Incident Replay
+
+- Added a frozen, downloadable GitHub outage replay with a same-time prior-week reference, verified token and contract identifiers, separate price and fill evidence, and a reproducible first-party capture.
+- Added a GitHub reliability watch profile and linked the exact child contract to its replay on the dashboard and Field Note.
+- Updated Polymarket public-exposure reads to Data API v2. Partial feed failures are identified and a wholly failed capture preserves the previous snapshot.
+
 ## 0.9.1
 
 Fix blocked dashboard during first scans; offload scoring/writes into bounded batches; add 202 scan jobs, lightweight progress, cooperative cancellation, worker-safe SQLite transactions, responsive request handlers, root-file regression checks and clean-start CI. See UPDATE_NOTES_V0_9_1.md.

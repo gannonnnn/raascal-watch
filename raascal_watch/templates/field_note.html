@@ -52,6 +52,13 @@
       {% endif %}
     </section>
 
+    {% if has_incident_replay(contract.source, contract.external_id) %}
+    <section class="field-note-section">
+      <h2>GitHub incident replay</h2>
+      <p>The November 10 replay compares the provider’s first notice and recovery with the five-minute prices and reported taker fills for this child market.</p>
+      <a href="/incident-replay">Open Incident Replay</a>
+    </section>
+    {% endif %}
     {% if map %}
       {% if review.materiality %}
         {% set mat = review.materiality %}
@@ -183,6 +190,7 @@
               {% if contract.public_exposure.positions_error %}<p class="small-muted"><strong>Position detail unavailable:</strong> {{ contract.public_exposure.positions_error }}</p>{% endif %}
               {% if contract.public_exposure.holders_error %}<p class="small-muted"><strong>Holder detail unavailable:</strong> {{ contract.public_exposure.holders_error }}</p>{% endif %}
               {% if contract.public_exposure.trades_error %}<p class="small-muted"><strong>Trade detail unavailable:</strong> {{ contract.public_exposure.trades_error }}</p>{% endif %}
+              {% if contract.public_exposure.open_interest_error %}<p class="small-muted"><strong>Open interest unavailable:</strong> {{ contract.public_exposure.open_interest_error }}</p>{% endif %}
               <small>Snapshot captured {{ contract.public_exposure.captured_at | date }}. {{ contract.public_exposure.caveat }}</small>
             {% else %}
               <p>Capture a snapshot to preserve the public market visibility available from this source. A profitable public position can be a review clue, but it is not proof of identity, inside information, influence, or misconduct.</p>

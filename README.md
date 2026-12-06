@@ -23,6 +23,14 @@ The company named in the market is not always the only party exposed. An organiz
 
 RaaScal Watch is intended to surface that changed incentive environment before the signal is accepted at face value.
 
+## Version 0.10.0 · Incident Replay
+
+Select **Incident Replay** in the dashboard or visit `/incident-replay`. Switch between impact, first public notice, resolution and the prior Tuesday. The built-in GitHub case works before the first scan and without network access. **Save offline replay** exports the interactive page for rehearsal or projection in any modern browser. Expand **Method and source records** to download the evidence and retrieval log.
+
+The November 10 case follows the YES side of child market 6598314, which pays on the longest qualifying GitHub incident in November. Five-minute price observations, reported taker fills and revised provider timestamps each have their own meaning. The closest clean price buckets around first notice were both 25.5¢. The buckets around resolution were 26¢ and 46¢. One 20-share YES buy at 29¢ appeared in the five-hour extract. The sample is descriptive.
+
+The reproducible capture is in `tools/capture_github_replay.py`. To compare a later capture, run `python tools/capture_github_replay.py --output /tmp/github-replay-new.json`. Review any source or rule revisions before changing the frozen case or its interpretation. The Polymarket public-exposure panel also uses Data API v2 for positions, holders, open interest and recent trades. It shows bounded first-page samples, with open and closed positions requested independently.
+
 ## Version 0.9.1: responsive scans and visible progress
 
 This maintenance release fixes the frozen-dashboard behavior during a large

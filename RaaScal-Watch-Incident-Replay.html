@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Replay · GitHub · RaaScal Watch</title>
+<style>* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: light;
+}
+body {
+  margin: 0;
+  background: #f4f6f3;
+  color: #142723;
+  font:
+    16px/1.52 Inter,
+    system-ui,
+    sans-serif;
+}
+.mast {
+  height: 66px;
+  background: #fff;
+  border-bottom: 1px solid #d8e0da;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 max(5vw, calc((100% - 1020px) / 2));
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 720;
+}
+.brand b {
+  font: 700 16px/32px system-ui;
+  background: #17564a;
+  color: white;
+  letter-spacing: -1px;
+  border-radius: 8px;
+  text-align: center;
+  width: 34px;
+}
+a {
+  color: #145e50;
+  text-underline-offset: 3px;
+}
+main {
+  max-width: 1060px;
+  margin: auto;
+  padding: 36px 24px 0;
+}
+.intro {
+  max-width: 780px;
+  margin-bottom: 25px;
+}
+.eyebrow {
+  font:
+    700 11px/1.45 system-ui,
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #346459;
+  margin: 0 0 8px;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  font:
+    570 clamp(38px, 5.2vw, 65px)/1.01 Georgia,
+    serif;
+  letter-spacing: -0.047em;
+  margin-bottom: 16px;
+}
+h2 {
+  font-size: clamp(22px, 3.5vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.05em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+h2 span {
+  color: #a5b4ab;
+}
+.dek {
+  font-size: 18px;
+  color: #41584e;
+  margin: 0;
+  max-width: 760px;
+}
+.switcher {
+  background: #fff;
+  border: 1px solid #cbd8cf;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 8px 32px #203b3010;
+}
+.selector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.switcher > label {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 650;
+  font-size: 14px;
+  color: #39564c;
+}
+.selector:checked + label {
+  background: #195a4c;
+  color: white;
+}
+.selector:focus-visible + label {
+  outline: 3px solid #a64b27;
+  outline-offset: 2px;
+}
+.frame {
+  display: none;
+  margin-top: 12px;
+  border-top: 1px solid #e1e7e2;
+  padding: 22px 20px 8px;
+}
+#pick-onset:checked ~ #frame-onset,
+#pick-notice:checked ~ #frame-notice,
+#pick-resolved:checked ~ #frame-resolved,
+#pick-reference:checked ~ #frame-reference {
+  display: block;
+}
+.framehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.movement {
+  text-align: right;
+}
+.movement strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+  color: #195a4c;
+  letter-spacing: -0.055em;
+}
+.movement small,
+.observations small {
+  color: #50665c;
+  font-size: 12px;
+}
+.annotation {
+  max-width: 825px;
+  color: #374e43;
+  margin: 14px 0 0;
+}
+.chart {
+  margin: 13px 0 0;
+  background: #f6f8f5;
+  border-radius: 8px;
+  padding: 3px;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  max-height: 250px;
+}
+.axis {
+  font: 12px system-ui;
+  fill: #52635a;
+}
+.anchortext {
+  font: 600 12px system-ui;
+  fill: #654329;
+}
+.grid {
+  stroke: #d6e0d7;
+  stroke-width: 0.9;
+}
+.anchor {
+  stroke: #a36948;
+  stroke-dasharray: 4 4;
+}
+.bucket {
+  stroke: #14725d;
+  stroke-width: 4;
+}
+.fill {
+  fill: #ac4e25;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 8px 0 18px;
+  font-size: 12px;
+  color: #495f52;
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend i {
+  width: 17px;
+  height: 3px;
+  background: #14725d;
+}
+.legend .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ac4e25;
+}
+.observations {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #d6e1d7;
+}
+.observations div {
+  padding: 14px 10px 3px 0;
+}
+.observations p {
+  font-size: 13px;
+  color: #4b6256;
+  margin: 0;
+}
+.observations strong {
+  display: block;
+  font-size: 22px;
+}
+.observations small {
+  display: block;
+}
+.notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin: 32px 0 18px;
+}
+.notes h3 {
+  font:
+    550 26px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 0 0 10px;
+}
+.notes p:not(.eyebrow),
+.audit p {
+  font-size: 15px;
+  color: #3c5045;
+}
+.notes p {
+  margin-bottom: 11px;
+}
+details {
+  border-block: 1px solid #cbd6cc;
+  padding: 15px 0;
+}
+summary {
+  cursor: pointer;
+  color: #165c4d;
+  font-weight: 650;
+}
+.audit {
+  max-width: 800px;
+  margin-top: 16px;
+}
+dl {
+  font-size: 13px;
+}
+dt {
+  font-weight: bold;
+}
+dd {
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  color: #53655b;
+  font-size: 12px;
+  padding: 16px 0 24px;
+}
+@media (max-width: 650px) {
+  main {
+    padding: 22px 12px 0;
+  }
+  .switcher {
+    padding: 8px;
+  }
+  .switcher > label {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .frame {
+    padding: 14px 2px 6px;
+  }
+  .observations {
+    grid-template-columns: 1fr 1fr;
+  }
+  .observations div:last-child {
+    grid-column: 1/-1;
+  }
+  .notes {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .chart svg {
+    min-height: 125px;
+  }
+  .framehead {
+    align-items: flex-start;
+  }
+  .movement strong {
+    font-size: 24px;
+  }
+  .axis {
+    font-size: 15px;
+  }
+  .dek {
+    font-size: 16px;
+  }
+}
+@media print {
+  .mast a,
+  .selector,
+  .switcher > label,
+  details {
+    display: none;
+  }
+  .frame {
+    display: block;
+    break-inside: avoid;
+  }
+  .switcher {
+    box-shadow: none;
+  }
+  .notes {
+    break-inside: avoid;
+  }
+  main {
+    padding: 0;
+  }
+  .mast {
+    height: 40px;
+  }
+  .chart svg {
+    max-height: 160px;
+  }
+  .movement strong {
+    color: #162f21;
+  }
+}</style></head>
+<body><header class="mast"><div class="brand"><b aria-hidden="true">RW</b> RaaScal Watch</div>
+</header>
+<main>
+<div class="intro"><p class="eyebrow">Incident replay &nbsp; / &nbsp; GitHub &nbsp; / &nbsp; 10 Nov 2026</p>
+<h1>Did the market move before GitHub spoke?</h1>
+<p class="dek">One outage, four points of comparison. Follow the YES side of Polymarket’s <strong>1–3 hour</strong> contract for GitHub’s longest critical incident in November.</p></div>
+<section class="switcher" aria-label="Compare incident checkpoints">
+<input class="selector" type="radio" name="clock" id="pick-onset" ><label for="pick-onset">Impact begins</label><input class="selector" type="radio" name="clock" id="pick-notice" checked><label for="pick-notice">First notice</label><input class="selector" type="radio" name="clock" id="pick-resolved" ><label for="pick-resolved">Resolution</label><input class="selector" type="radio" name="clock" id="pick-reference" ><label for="pick-reference">Prior week</label>
+
+<article class="frame" id="frame-onset"><div class="framehead"><div><p class="eyebrow">Retrospective estimate</p><h2>Nov 10 <span>·</span> ≈15:00:00 UTC</h2></div><div class="movement"><strong>0 pp</strong><small>YES-price change</small></div></div>
+<p class="annotation">GitHub later placed the start of customer impact at about 15:00 UTC. The earliest independent report of user-visible symptoms is unknown.</p>
+<div class="chart">
+<svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-onset"><title id="chart-onset">YES-price observations and executed YES trades, thirty minutes either side of Impact begins. Change 0 pp.</title>
+<line class="grid" x1="57" x2="682" y1="38" y2="38"/><text class="axis" x="46" y="42" text-anchor="end">100¢</text><line class="grid" x1="57" x2="682" y1="71" y2="71"/><text class="axis" x="46" y="75" text-anchor="end">75¢</text><line class="grid" x1="57" x2="682" y1="104" y2="104"/><text class="axis" x="46" y="108" text-anchor="end">50¢</text><line class="grid" x1="57" x2="682" y1="137" y2="137"/><text class="axis" x="46" y="141" text-anchor="end">25¢</text><line class="grid" x1="57" x2="682" y1="170" y2="170"/><text class="axis" x="46" y="174" text-anchor="end">0¢</text>
+<line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">Impact begins</text>
+<line class="bucket" x1="57.0" x2="109.08" y1="136.34" y2="136.34"><title>14:30:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="109.08" x2="161.17" y1="136.34" y2="136.34"><title>14:35:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="161.17" x2="213.25" y1="136.34" y2="136.34"><title>14:40:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="213.25" x2="265.33" y1="136.34" y2="136.34"><title>14:45:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="265.33" x2="317.42" y1="136.34" y2="136.34"><title>14:50:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="317.42" x2="369.5" y1="136.34" y2="136.34"><title>14:55:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="369.5" x2="421.58" y1="136.34" y2="136.34"><title>15:00:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="421.58" x2="473.67" y1="136.34" y2="136.34"><title>15:05:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="473.67" x2="525.75" y1="136.34" y2="136.34"><title>15:10:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="525.75" x2="577.83" y1="136.34" y2="136.34"><title>15:15:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="577.83" x2="629.92" y1="136.34" y2="136.34"><title>15:20:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="629.92" x2="682.0" y1="136.34" y2="136.34"><title>15:25:00 UTC · 25.5¢ · 5-minute YES price</title></line>
+
+<text class="axis" x="57.0" y="194" text-anchor="middle">14:30</text><text class="axis" x="213.25" y="194" text-anchor="middle">14:45</text><text class="axis" x="369.5" y="194" text-anchor="middle">15:00</text><text class="axis" x="525.75" y="194" text-anchor="middle">15:15</text><text class="axis" x="682.0" y="194" text-anchor="middle">15:30</text></svg></div>
+<div class="legend"><span><i></i>5-minute YES price</span><span><i class="dot"></i>Executed YES trade</span><span>UTC · bins fully inside the hour</span></div>
+<div class="observations"><div><p>Before checkpoint</p><strong>25.5¢</strong><small>14:55–15:00 UTC · edge 0 s from checkpoint</small></div><div><p>After checkpoint</p><strong>25.5¢</strong><small>15:00–15:05 UTC · edge 0 s from checkpoint</small></div>
+<div><p>Taker fills · both outcomes</p><strong>0</strong><small>Returned in the one-hour window</small></div></div>
+</article>
+<article class="frame" id="frame-notice"><div class="framehead"><div><p class="eyebrow">First public provider update</p><h2>Nov 10 <span>·</span> 16:10:52 UTC</h2></div><div class="movement"><strong>0 pp</strong><small>YES-price change</small></div></div>
+<p class="annotation">GitHub opened its status incident about 71 minutes after the reported onset. Someone seeing a failure firsthand could have learned of it before this update.</p>
+<div class="chart">
+<svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-notice"><title id="chart-notice">YES-price observations and executed YES trades, thirty minutes either side of First notice. Change 0 pp.</title>
+<line class="grid" x1="57" x2="682" y1="38" y2="38"/><text class="axis" x="46" y="42" text-anchor="end">100¢</text><line class="grid" x1="57" x2="682" y1="71" y2="71"/><text class="axis" x="46" y="75" text-anchor="end">75¢</text><line class="grid" x1="57" x2="682" y1="104" y2="104"/><text class="axis" x="46" y="108" text-anchor="end">50¢</text><line class="grid" x1="57" x2="682" y1="137" y2="137"/><text class="axis" x="46" y="141" text-anchor="end">25¢</text><line class="grid" x1="57" x2="682" y1="170" y2="170"/><text class="axis" x="46" y="174" text-anchor="end">0¢</text>
+<line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">First notice</text>
+<line class="bucket" x1="100.0" x2="152.09" y1="136.34" y2="136.34"><title>15:45:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="152.09" x2="204.17" y1="136.34" y2="136.34"><title>15:50:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="204.17" x2="256.25" y1="136.34" y2="136.34"><title>15:55:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="256.25" x2="308.34" y1="136.34" y2="136.34"><title>16:00:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="308.34" x2="360.42" y1="136.34" y2="136.34"><title>16:05:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="360.42" x2="412.5" y1="136.34" y2="136.34"><title>16:10:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="412.5" x2="464.59" y1="136.34" y2="136.34"><title>16:15:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="464.59" x2="516.67" y1="136.34" y2="136.34"><title>16:20:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="516.67" x2="568.75" y1="136.34" y2="136.34"><title>16:25:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="568.75" x2="620.84" y1="136.34" y2="136.34"><title>16:30:00 UTC · 25.5¢ · 5-minute YES price</title></line><line class="bucket" x1="620.84" x2="672.92" y1="136.34" y2="136.34"><title>16:35:00 UTC · 25.5¢ · 5-minute YES price</title></line>
+
+<text class="axis" x="57.0" y="194" text-anchor="middle">15:40</text><text class="axis" x="213.25" y="194" text-anchor="middle">15:55</text><text class="axis" x="369.5" y="194" text-anchor="middle">16:10</text><text class="axis" x="525.75" y="194" text-anchor="middle">16:25</text><text class="axis" x="682.0" y="194" text-anchor="middle">16:40</text></svg></div>
+<div class="legend"><span><i></i>5-minute YES price</span><span><i class="dot"></i>Executed YES trade</span><span>UTC · bins fully inside the hour</span></div>
+<div class="observations"><div><p>Before checkpoint</p><strong>25.5¢</strong><small>16:05–16:10 UTC · edge 52 s from checkpoint</small></div><div><p>After checkpoint</p><strong>25.5¢</strong><small>16:15–16:20 UTC · edge 248 s from checkpoint</small></div>
+<div><p>Taker fills · both outcomes</p><strong>0</strong><small>Returned in the one-hour window</small></div></div>
+</article>
+<article class="frame" id="frame-resolved"><div class="framehead"><div><p class="eyebrow">Provider marks incident resolved</p><h2>Nov 10 <span>·</span> 17:55:03 UTC</h2></div><div class="movement"><strong>+20 pp</strong><small>YES-price change</small></div></div>
+<p class="annotation">The official status interval lasted about 1 hour 44 minutes. That duration is relevant to the 1–3 hour bracket. The contract covers the longest qualifying incident across the entire month.</p>
+<div class="chart">
+<svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-resolved"><title id="chart-resolved">YES-price observations and executed YES trades, thirty minutes either side of Resolution. Change +20 pp.</title>
+<line class="grid" x1="57" x2="682" y1="38" y2="38"/><text class="axis" x="46" y="42" text-anchor="end">100¢</text><line class="grid" x1="57" x2="682" y1="71" y2="71"/><text class="axis" x="46" y="75" text-anchor="end">75¢</text><line class="grid" x1="57" x2="682" y1="104" y2="104"/><text class="axis" x="46" y="108" text-anchor="end">50¢</text><line class="grid" x1="57" x2="682" y1="137" y2="137"/><text class="axis" x="46" y="141" text-anchor="end">25¢</text><line class="grid" x1="57" x2="682" y1="170" y2="170"/><text class="axis" x="46" y="174" text-anchor="end">0¢</text>
+<line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">Resolution</text>
+<line class="bucket" x1="108.47" x2="160.55" y1="135.68" y2="135.68"><title>17:30:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="160.55" x2="212.63" y1="135.68" y2="135.68"><title>17:35:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="212.63" x2="264.72" y1="135.68" y2="135.68"><title>17:40:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="264.72" x2="316.8" y1="135.68" y2="135.68"><title>17:45:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="316.8" x2="368.88" y1="135.68" y2="135.68"><title>17:50:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="368.88" x2="420.97" y1="135.68" y2="135.68"><title>17:55:00 UTC · 26¢ · 5-minute YES price</title></line><line class="bucket" x1="420.97" x2="473.05" y1="109.28" y2="109.28"><title>18:00:00 UTC · 46¢ · 5-minute YES price</title></line><line class="bucket" x1="473.05" x2="525.13" y1="119.18" y2="119.18"><title>18:05:00 UTC · 38.5¢ · 5-minute YES price</title></line><line class="bucket" x1="525.13" x2="577.22" y1="121.16" y2="121.16"><title>18:10:00 UTC · 37¢ · 5-minute YES price</title></line><line class="bucket" x1="577.22" x2="629.3" y1="121.16" y2="121.16"><title>18:15:00 UTC · 37¢ · 5-minute YES price</title></line><line class="bucket" x1="629.3" x2="681.38" y1="121.82" y2="121.82"><title>18:20:00 UTC · 36.5¢ · 5-minute YES price</title></line>
+<circle cx="395.1" cy="131.72" r="5.4" class="fill"><title>17:57:31 UTC · 20 YES shares at 29¢</title></circle>
+<text class="axis" x="57.0" y="194" text-anchor="middle">17:25</text><text class="axis" x="213.25" y="194" text-anchor="middle">17:40</text><text class="axis" x="369.5" y="194" text-anchor="middle">17:55</text><text class="axis" x="525.75" y="194" text-anchor="middle">18:10</text><text class="axis" x="682.0" y="194" text-anchor="middle">18:25</text></svg></div>
+<div class="legend"><span><i></i>5-minute YES price</span><span><i class="dot"></i>Executed YES trade</span><span>UTC · bins fully inside the hour</span></div>
+<div class="observations"><div><p>Before checkpoint</p><strong>26¢</strong><small>17:50–17:55 UTC · edge 4 s from checkpoint</small></div><div><p>After checkpoint</p><strong>46¢</strong><small>18:00–18:05 UTC · edge 296 s from checkpoint</small></div>
+<div><p>Taker fills · both outcomes</p><strong>1</strong><small>17:57:31 · BUY 20 YES at 29¢</small></div></div>
+</article>
+<article class="frame" id="frame-reference"><div class="framehead"><div><p class="eyebrow">Same weekday and UTC time</p><h2>Nov 3 <span>·</span> 16:10:52 UTC</h2></div><div class="movement"><strong>0 pp</strong><small>YES-price change</small></div></div>
+<p class="annotation">November 3 uses the same child market and the first-notice clock, one week earlier. The contract was younger. Background news and accumulated monthly incidents can differ.</p>
+<div class="chart">
+<svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-reference"><title id="chart-reference">YES-price observations and executed YES trades, thirty minutes either side of Prior week. Change 0 pp.</title>
+<line class="grid" x1="57" x2="682" y1="38" y2="38"/><text class="axis" x="46" y="42" text-anchor="end">100¢</text><line class="grid" x1="57" x2="682" y1="71" y2="71"/><text class="axis" x="46" y="75" text-anchor="end">75¢</text><line class="grid" x1="57" x2="682" y1="104" y2="104"/><text class="axis" x="46" y="108" text-anchor="end">50¢</text><line class="grid" x1="57" x2="682" y1="137" y2="137"/><text class="axis" x="46" y="141" text-anchor="end">25¢</text><line class="grid" x1="57" x2="682" y1="170" y2="170"/><text class="axis" x="46" y="174" text-anchor="end">0¢</text>
+<line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">Prior week</text>
+<line class="bucket" x1="100.0" x2="152.09" y1="134.36" y2="134.36"><title>15:45:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="152.09" x2="204.17" y1="134.36" y2="134.36"><title>15:50:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="204.17" x2="256.25" y1="134.36" y2="134.36"><title>15:55:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="256.25" x2="308.34" y1="134.36" y2="134.36"><title>16:00:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="308.34" x2="360.42" y1="134.36" y2="134.36"><title>16:05:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="360.42" x2="412.5" y1="134.36" y2="134.36"><title>16:10:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="412.5" x2="464.59" y1="134.36" y2="134.36"><title>16:15:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="464.59" x2="516.67" y1="134.36" y2="134.36"><title>16:20:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="516.67" x2="568.75" y1="134.36" y2="134.36"><title>16:25:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="568.75" x2="620.84" y1="134.36" y2="134.36"><title>16:30:00 UTC · 27¢ · 5-minute YES price</title></line><line class="bucket" x1="620.84" x2="672.92" y1="134.36" y2="134.36"><title>16:35:00 UTC · 27¢ · 5-minute YES price</title></line>
+
+<text class="axis" x="57.0" y="194" text-anchor="middle">15:40</text><text class="axis" x="213.25" y="194" text-anchor="middle">15:55</text><text class="axis" x="369.5" y="194" text-anchor="middle">16:10</text><text class="axis" x="525.75" y="194" text-anchor="middle">16:25</text><text class="axis" x="682.0" y="194" text-anchor="middle">16:40</text></svg></div>
+<div class="legend"><span><i></i>5-minute YES price</span><span><i class="dot"></i>Executed YES trade</span><span>UTC · bins fully inside the hour</span></div>
+<div class="observations"><div><p>Before checkpoint</p><strong>27¢</strong><small>16:05–16:10 UTC · edge 52 s from checkpoint</small></div><div><p>After checkpoint</p><strong>27¢</strong><small>16:15–16:20 UTC · edge 248 s from checkpoint</small></div>
+<div><p>Taker fills · both outcomes</p><strong>0</strong><small>Returned in the one-hour window</small></div></div>
+</article>
+</section>
+<div class="notes"><section><p class="eyebrow">The rule</p><h3>Which clock decides the payout?</h3>
+<p>The published rules use GitHub’s official incident start and resolution times. They require critical impact and exclude scheduled maintenance and incidents affecting only the specified Copilot components. The child market accepted orders on November 2.</p>
+<p>The current record lists critical impact. Severity at resolution and the rule wording in effect on November 10 still need contemporaneous records.</p></section>
+<section><p class="eyebrow">The reading</p><h3>What warrants a closer look?</h3>
+<p>YES stayed at 25.5¢ in the buckets around the first notice. The recovery comparison spans 26¢ to 46¢. The taker feed shows one fill from 14:00–19:00 UTC, a 20-share YES buy at 29¢ after resolution.</p>
+<p>The next five-minute observation after 46¢ was 38.5¢. Thin trading, new public information and the monthly maximum all matter. This case cannot establish motive or a recurring outage signal.</p></section></div>
+<details><summary>Method and source records</summary><div class="audit">
+<p>Evidence captured 2026-11-21. Positive-width five-minute price buckets and taker-side executions come from separate Polymarket feeds. The chart price type beyond the published bucket is unspecified. Each comparison uses the closest bucket wholly before and wholly after the checkpoint, each within five minutes of its nearest edge. Overlapping buckets, exact ticks and settlement rows are excluded from the calculation. Gaps remain visible.</p>
+<p>Both five-hour extracts run from 14:00 through 19:00 UTC (end exclusive). The prior week is a descriptive reference. Background conditions and venue health were not independently matched. The retrospective onset comes from a resolution post revised November 13.</p>
+<dl><dt>Event / child market</dt><dd>1303590 / 6598314</dd><dt>Condition ID</dt><dd>0xee5bde634d42a932c606cfdf372464bdc3f6855161e1b1079d745731b86119c1</dd><dt>YES token</dt><dd>10240553025086817630973812189158443150723694768536410023035624681392565526652</dd></dl>
+<p><a href="https://polymarket.com/event/longest-github-critical-incident-in-november-2026">Contract and resolution rules</a> · <a href="https://www.githubstatus.com/incidents/hnf21m9jkl3c">GitHub incident report</a></p>
+<p><a download="github-november-evidence.json" href="data:application/json;base64,ewogICJ2ZW51ZSI6ICJQb2x5bWFya2V0IEludGVybmF0aW9uYWwiLAogICJldmVudF9pZCI6ICIxMzAzNTkwIiwKICAibWFya2V0X2lkIjogIjY1OTgzMTQiLAogICJtYXJrZXRfdXJsIjogImh0dHBzOi8vcG9seW1hcmtldC5jb20vZXZlbnQvbG9uZ2VzdC1naXRodWItY3JpdGljYWwtaW5jaWRlbnQtaW4tbm92ZW1iZXItMjAyNiIsCiAgInF1ZXN0aW9uIjogIldpbGwgR2l0SHViJ3MgbG9uZ2VzdCBjcml0aWNhbCBpbmNpZGVudCBpbiBOb3ZlbWJlciAyMDI2IGJlIGJldHdlZW4gMSBhbmQgMyBob3Vycz8iLAogICJjb25kaXRpb25faWQiOiAiMHhlZTViZGU2MzRkNDJhOTMyYzYwNmNmZGYzNzI0NjRiZGMzZjY4NTUxNjFlMWIxMDc5ZDc0NTczMWI4NjExOWMxIiwKICAieWVzX3Rva2VuIjogIjEwMjQwNTUzMDI1MDg2ODE3NjMwOTczODEyMTg5MTU4NDQzMTUwNzIzNjk0NzY4NTM2NDEwMDIzMDM1NjI0NjgxMzkyNTY1NTI2NjUyIiwKICAibm9fdG9rZW4iOiAiODc2NDI4NTY5OTA4ODcwOTE0ODk1NzY3MjA0MTY2NjE1ODYwMTM5NTk4OTQ2NDgxODkwMzg3MTc3MDY4MDAyMDYzOTI0MTkxOTkyNDciLAogICJvcGVuZWQiOiAiMjAyNi0xMS0wMlQyMTowOTowMFoiLAogICJydWxlX2hhc2giOiAiODRjZGVkYTgxN2Y0MDY4NjMyYzdiYTI1MjFjY2MxOTllYjgxZTE4ODk5NjM5NDQ2NGM0MTZhYWUyMDFlNzRmMiIsCiAgImluY2lkZW50X2lkIjogImhuZjIxbTlqa2wzYyIsCiAgImluY2lkZW50X3VybCI6ICJodHRwczovL3N0c3BnLmlvLzE2bnNuazJ0aDNydiIsCiAgImltcGFjdF9hdF9jYXB0dXJlIjogImNyaXRpY2FsIiwKICAiY2xvY2tzIjogewogICAgIm9uc2V0IjogIjIwMjYtMTEtMTBUMTU6MDA6MDBaIiwKICAgICJub3RpY2UiOiAiMjAyNi0xMS0xMFQxNjoxMDo1Mi4yOTJaIiwKICAgICJyZXNvbHZlZCI6ICIyMDI2LTExLTEwVDE3OjU1OjAzLjU1MloiLAogICAgInJldmlzaW9uIjogIjIwMjYtMTEtMTNUMTU6MjM6NDkuMzQxWiIsCiAgICAib2ZmaWNpYWxfc3RhcnQiOiAiMjAyNi0xMS0xMFQxNjoxMDo1Mi4xNjJaIgogIH0sCiAgIndpbmRvd3MiOiB7CiAgICAiaW5jaWRlbnQiOiB7CiAgICAgICJzdGFydCI6IDE3OTQzMTkyMDAsCiAgICAgICJlbmQiOiAxNzk0MzM3MjAwLAogICAgICAicHJpY2VzIjogWwogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzE5MjAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMxOTUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMTk4MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzIwMTAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyMDQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjA3MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzIxMDAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyMTMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjE2MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzIxOTAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyMjIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjI1MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzIyODAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyMzEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjM0MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzIzNzAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyNDAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjQzMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI0NjAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyNDkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjUyMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI1NTAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyNTgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjYxMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI2NDAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyNjcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjcwMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI3MzAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyNzYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjc5MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI4MjAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyODUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjg4MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzI5MTAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMyOTQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjU1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMjk3MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI1NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzMwMDAwLAogICAgICAgICAgInByaWNlIjogMC4yNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMDMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMDYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMDkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMTIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMTUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMTgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMjEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMjQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMjcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMzAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMzMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMzYwMCwKICAgICAgICAgICJwcmljZSI6IDAuNDYsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzMzkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMzg1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMzQyMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjM3LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMzQ1MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjM3LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMzQ4MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjM2NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzM1MTAwLAogICAgICAgICAgInByaWNlIjogMC4zNiwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzM1NDAwLAogICAgICAgICAgInByaWNlIjogMC4zNTUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5NDMzNTcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMzY1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMzYwMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjM2NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzM2MzAwLAogICAgICAgICAgInByaWNlIjogMC4zNiwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzM2NjAwLAogICAgICAgICAgInByaWNlIjogMC4zNiwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzk0MzM2OTAwLAogICAgICAgICAgInByaWNlIjogMC4zNiwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9CiAgICAgIF0sCiAgICAgICJ0cmFkZXMiOiBbCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTQzMzM0NTEsCiAgICAgICAgICAib3V0Y29tZSI6ICJZZXMiLAogICAgICAgICAgInNpZGUiOiAiQlVZIiwKICAgICAgICAgICJwcmljZSI6IDAuMjksCiAgICAgICAgICAic2l6ZSI6IDIwLjAsCiAgICAgICAgICAidHJhbnNhY3Rpb25faGFzaCI6ICIweDJjNjEyN2Q1MTI3ZTM0MTE4ODhlZmYxNTNlYzJlMTdkNjUyZDA3ZWU3MTVmNDI3MzM4MTVkOTU1MjJkMGEwYzAiCiAgICAgICAgfQogICAgICBdLAogICAgICAidHJhZGVfd2Fsa19jb21wbGV0ZSI6IHRydWUKICAgIH0sCiAgICAicmVmZXJlbmNlIjogewogICAgICAic3RhcnQiOiAxNzkzNzE0NDAwLAogICAgICAiZW5kIjogMTc5MzczMjQwMCwKICAgICAgInByaWNlcyI6IFsKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNDQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNDcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNTAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNTMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNTYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNTkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNjIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNjUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNjgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxNzEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjY1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTM3MTc0MDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI2NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzkzNzE3NzAwLAogICAgICAgICAgInByaWNlIjogMC4yNjUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxODAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjY1LAogICAgICAgICAgInJlc29sdXRpb25fc2Vjb25kcyI6IDMwMAogICAgICAgIH0sCiAgICAgICAgewogICAgICAgICAgInRpbWVzdGFtcCI6IDE3OTM3MTgzMDAsCiAgICAgICAgICAicHJpY2UiOiAwLjI2NSwKICAgICAgICAgICJyZXNvbHV0aW9uX3NlY29uZHMiOiAzMDAKICAgICAgICB9LAogICAgICAgIHsKICAgICAgICAgICJ0aW1lc3RhbXAiOiAxNzkzNzE4NjAwLAogICAgICAgICAgInByaWNlIjogMC4yNjUsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxODkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxOTIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxOTUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcxOTgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMDEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMDQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMDcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMTAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMTMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMTYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMTkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMjIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMjUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMjgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMzEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMzQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyMzcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNDAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNDMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNDYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNDkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNTIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNTUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNTgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNjEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNjQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNjcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNzAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNzMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNzYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyNzkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyODIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyODUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyODgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyOTEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyOTQwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzcyOTcwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMDAwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMDMwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMDYwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMDkwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMTIwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMTUwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMTgwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfSwKICAgICAgICB7CiAgICAgICAgICAidGltZXN0YW1wIjogMTc5MzczMjEwMCwKICAgICAgICAgICJwcmljZSI6IDAuMjcsCiAgICAgICAgICAicmVzb2x1dGlvbl9zZWNvbmRzIjogMzAwCiAgICAgICAgfQogICAgICBdLAogICAgICAidHJhZGVzIjogW10sCiAgICAgICJ0cmFkZV93YWxrX2NvbXBsZXRlIjogdHJ1ZQogICAgfQogIH0sCiAgInNvdXJjZXMiOiBbCiAgICB7CiAgICAgICJ1cmwiOiAiaHR0cHM6Ly9nYW1tYS1hcGkucG9seW1hcmtldC5jb20vZXZlbnRzL3NsdWcvbG9uZ2VzdC1naXRodWItY3JpdGljYWwtaW5jaWRlbnQtaW4tbm92ZW1iZXItMjAyNiIsCiAgICAgICJzaGEyNTYiOiAiYWUzNzk4YzUxMWRlMzQzMGUyMzJkZTcxMDkyODM2OTI0ODI0ODdhMjY3NzE1NWQyY2Q0YmQ5MmJjM2Y2ZWNjOCIsCiAgICAgICJyZXRyaWV2ZWRfYXQiOiAiMjAyNi0xMS0yMVQxODoyODoxMiswMDowMCIKICAgIH0sCiAgICB7CiAgICAgICJ1cmwiOiAiaHR0cHM6Ly93d3cuZ2l0aHVic3RhdHVzLmNvbS9hcGkvdjIvaW5jaWRlbnRzL2huZjIxbTlqa2wzYy5qc29uIiwKICAgICAgInNoYTI1NiI6ICIxOTQ1MTBhYzBiOWQwNmFjNzE2NDk0NDRlNjZhMDRhMmNmNThmZjY4MjQ2N2Y4NDQyYTVjNzZlM2RiNzUzYzc5IiwKICAgICAgInJldHJpZXZlZF9hdCI6ICIyMDI2LTExLTIxVDE4OjI4OjE3KzAwOjAwIgogICAgfSwKICAgIHsKICAgICAgInVybCI6ICJodHRwczovL2RhdGEtYXBpLnBvbHltYXJrZXQuY29tL3YyL3RyYWRlcz9jb25kaXRpb249MHhlZTViZGU2MzRkNDJhOTMyYzYwNmNmZGYzNzI0NjRiZGMzZjY4NTUxNjFlMWIxMDc5ZDc0NTczMWI4NjExOWMxJmxpbWl0PTEwMDAiLAogICAgICAic2hhMjU2IjogIjk2NGY2YjdkZWYwMWM1ZTM1MGIyODM0YmZlNzk1MWQ4MDUxMGI4OGE0OWFjZmZlMzFiYTRkNDIyN2NkMzc1YmMiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTEtMjFUMTg6Mjg6MTkrMDA6MDAiCiAgICB9LAogICAgewogICAgICAidXJsIjogImh0dHBzOi8vZGF0YS1hcGkucG9seW1hcmtldC5jb20vdjIvcHJpY2VzLWhpc3Rvcnk/dG9rZW5faWQ9MTAyNDA1NTMwMjUwODY4MTc2MzA5NzM4MTIxODkxNTg0NDMxNTA3MjM2OTQ3Njg1MzY0MTAwMjMwMzU2MjQ2ODEzOTI1NjU1MjY2NTImc3RhcnQ9MTc5NDE4MjQwMCZlbmQ9MTc5NDQ0MTYwMCZidWNrZXRfc2Vjb25kcz0zMDAiLAogICAgICAic2hhMjU2IjogImEwZTMyODdlZTg2OTNmNmUzMmMxZjc5YjliZmFlNTFmNGYxYWNkZGMyNmZmNmEyZjUyMDUzNDQzNDI5OTFiYjkiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTEtMjFUMTg6Mjg6MjMrMDA6MDAiCiAgICB9LAogICAgewogICAgICAidXJsIjogImh0dHBzOi8vZGF0YS1hcGkucG9seW1hcmtldC5jb20vdjIvcHJpY2VzLWhpc3Rvcnk/dG9rZW5faWQ9MTAyNDA1NTMwMjUwODY4MTc2MzA5NzM4MTIxODkxNTg0NDMxNTA3MjM2OTQ3Njg1MzY0MTAwMjMwMzU2MjQ2ODEzOTI1NjU1MjY2NTImc3RhcnQ9MTc5MzY2NDAwMCZlbmQ9MTc5Mzc1MDQwMCZidWNrZXRfc2Vjb25kcz0zMDAiLAogICAgICAic2hhMjU2IjogImNjY2IwMDU5ZGI1YjQ4ZTY2OWI1MTNmOGNiMzhkNDE2YzQ1NDk1MTQ0OTEzNjJiNzI1MDU5YjI1NmMzNzc0ZWUiLAogICAgICAicmV0cmlldmVkX2F0IjogIjIwMjYtMTEtMjFUMTg6Mjg6MjYrMDA6MDAiCiAgICB9CiAgXQp9Cg==">Download the observations and source log (JSON)</a></p>
+</div></details>
+<footer>RaaScal Watch <span>Incident Replay · GitHub, November 2026</span></footer></main></body></html>

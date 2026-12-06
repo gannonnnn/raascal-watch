@@ -1,4 +1,6 @@
-# Start RaaScal Watch v0.9.1
+# Start RaaScal Watch v0.10.0
+
+For the BSides demo, open `RaaScal-Watch-Incident-Replay.html` from the release ZIP in a browser. No installation is needed. In the full application, use **Incident Replay** at the top of the dashboard. The same page offers **Save offline replay**.
 
 ## First launch from a fresh repository download (Mac)
 

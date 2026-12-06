@@ -104,69 +104,26 @@ def test_source_traceability_is_different_for_polymarket_and_kalshi() -> None:
 
 def test_polymarket_public_exposure_parses_positions_pnl_holders_and_trades() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
-        if request.url.path == "/v1/market-positions":
-            return httpx.Response(
-                200,
-                json=[
-                    {
-                        "token": "yes-token",
-                        "positions": [
-                            {
-                                "proxyWallet": "0x1111111111111111111111111111111111111111",
-                                "name": "PublicResearcher",
-                                "verified": True,
-                                "conditionId": CONDITION_ID,
-                                "avgPrice": 0.18,
-                                "size": 1000,
-                                "currPrice": 1,
-                                "currentValue": 1000,
-                                "realizedPnl": 75,
-                                "totalPnl": 820,
-                                "outcome": "Yes",
-                                "outcomeIndex": 0,
-                            }
-                        ],
-                    }
-                ],
-            )
-        if request.url.path == "/holders":
-            return httpx.Response(
-                200,
-                json=[
-                    {
-                        "token": "yes-token",
-                        "holders": [
-                            {
-                                "proxyWallet": "0x1111111111111111111111111111111111111111",
-                                "name": "PublicResearcher",
-                                "displayUsernamePublic": True,
-                                "amount": 1000,
-                                "outcomeIndex": 0,
-                            }
-                        ],
-                    }
-                ],
-            )
-        if request.url.path == "/oi":
-            return httpx.Response(200, json=[{"market": CONDITION_ID, "value": 1500}])
-        if request.url.path == "/trades":
-            return httpx.Response(
-                200,
-                json=[
-                    {
-                        "proxyWallet": "0x1111111111111111111111111111111111111111",
-                        "side": "BUY",
-                        "conditionId": CONDITION_ID,
-                        "size": 20,
-                        "price": 0.18,
-                        "timestamp": 1_700_000_000,
-                        "outcome": "Yes",
-                        "outcomeIndex": 0,
-                        "transactionHash": "0xtrade",
-                    }
-                ],
-            )
-        return httpx.Response(404, json={"error": "not found"})
+        wallet = "0x1111111111111111111111111111111111111111"
+        if request.url.path == "/v2/positions":
+            data = [{"proxy_wallet": wallet, "name": "PublicResearcher", "verified": True,
+                     "condition_id": CONDITION_ID, "token_id": "yes-token", "avg_price": 0.18,
+                     "current_size": 1000, "current_price": 1, "current_value": 1000,
+                     "realized_pnl": 75, "total_pnl": 820, "outcome": "Yes", "outcome_index": 0}]
+            if request.url.params.get("status") == "CLOSED":
+                data = []
+        elif request.url.path == "/v2/holders":
+            data = [{"token_id": "yes-token", "holders": [{"proxy_wallet": wallet, "name": "PublicResearcher",
+                     "display_username_public": True, "amount": 1000, "outcome_index": 0}]}]
+        elif request.url.path == "/v2/oi":
+            data = [{"condition_id": CONDITION_ID, "value": 1500}]
+        elif request.url.path == "/v2/trades":
+            data = [{"proxy_wallet": wallet, "side": "BUY", "condition_id": CONDITION_ID,
+                     "size": 20, "price": 0.18, "timestamp": 1700000000, "outcome": "Yes",
+                     "outcome_index": 0, "transaction_hash": "0xtrade"}]
+        else:
+            return httpx.Response(404)
+        return httpx.Response(200, json={"data": data})
 
     async def run() -> dict:
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:

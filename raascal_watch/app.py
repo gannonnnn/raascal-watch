@@ -22,6 +22,7 @@ from starlette.concurrency import run_in_threadpool
 from . import __version__
 from .db import Database
 from .exposure import PublicExposureError, fetch_public_exposure
+from .replay import build_replay, has_incident_replay
 from .review import (
     GUIDANCE_RATING_LABELS,
     GUIDANCE_RATING_VALUES,
@@ -48,6 +49,8 @@ database = Database(settings.db_path)
 scanner = Scanner(settings, database)
 PACKAGE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(PACKAGE_DIR / "templates"))
+
+templates.env.globals["has_incident_replay"] = has_incident_replay
 
 _ALLOWED_VIEWS = {"active", "archive"}
 _ALLOWED_SORTS = {"priority", "review", "closing", "volume", "newest"}
@@ -211,6 +214,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=str(PACKAGE_DIR / "static")), name="static")
+
+
+@app.get("/incident-replay", response_class=HTMLResponse)
+def incident_replay(request: Request, download: bool = False) -> HTMLResponse:
+    headers = {"Content-Disposition": 'attachment; filename="RaaScal-Watch-Incident-Replay.html"'} if download else {}
+    return templates.TemplateResponse(
+        request=request, name="replay.html",
+        context={**build_replay(), "standalone": download}, headers=headers,
+    )
 
 
 @app.get("/", response_class=HTMLResponse)

@@ -1,4 +1,4 @@
-version: 8
+version: 9
 organizations:
 - name: Spotify
   enabled: true
@@ -29,6 +29,29 @@ organizations:
   playbook:
   - Compare the referenced metric with bot, device, account-age, geography, and traffic-source cohorts.
   - Flag affected product dashboards so leaders know the signal may be externally incentivized.
+  profile_type: organization
+- name: GitHub reliability
+  enabled: true
+  aliases:
+  - GitHub critical incident
+  - GitHub outage
+  - GitHub Status
+  - GitHub Git Operations
+  executives: []
+  products: []
+  metrics:
+  - outage
+  - critical incident
+  - degraded performance
+  - duration
+  stakeholders:
+  - Site Reliability Engineering
+  - Incident Response
+  - Status Communications
+  playbook:
+  - Preserve the status record, publication time and later revisions.
+  - Compare the exact child contract and outcome with reported customer impact, official notice and recovery.
+  - Check public symptoms and market liquidity before attributing a price move to internal knowledge.
   profile_type: organization
 - name: Cloudflare
   enabled: true

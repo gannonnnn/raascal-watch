@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """Source-aware public exposure and trade snapshots.
 
 The module deliberately distinguishes *visibility* from *evidence*. Polymarket
@@ -9,6 +7,9 @@ Neither surface proves who a trader is, why they traded, whether they possessed
 nonpublic information, or whether they influenced an outcome.
 """
 
+from __future__ import annotations
+
+import asyncio
 from datetime import datetime, timezone
 from typing import Any
 
@@ -57,10 +58,10 @@ def _kalshi_price(dollar_value: Any, cent_value: Any) -> float | None:
 
 
 def _display_name(holder: dict[str, Any], *, require_public_flag: bool = True) -> str:
-    wallet = str(holder.get("proxyWallet") or holder.get("wallet") or "").strip()
+    wallet = str(holder.get("proxy_wallet") or holder.get("wallet") or "").strip()
     may_show_name = (
         not require_public_flag
-        or bool(holder.get("displayUsernamePublic", False))
+        or bool(holder.get("display_username_public", False))
         or bool(holder.get("verified", False))
     )
     if may_show_name:
@@ -74,14 +75,13 @@ def _display_name(holder: dict[str, Any], *, require_public_flag: bool = True) -
 
 
 def _wallet(holder: dict[str, Any]) -> str:
-    return str(holder.get("proxyWallet") or holder.get("wallet") or "").strip()
+    return str(holder.get("proxy_wallet") or holder.get("wallet") or "").strip()
 
 
-def _outcome_label(outcomes: list[str], index: int | None, fallback_index: int) -> str:
-    resolved = fallback_index if index is None else index
-    if 0 <= resolved < len(outcomes):
-        return outcomes[resolved]
-    return f"Outcome {resolved + 1}"
+def _outcome_label(outcomes: list[str], index: int | None) -> str:
+    if isinstance(index, int) and 0 <= index < len(outcomes):
+        return outcomes[index]
+    return "Unlabeled outcome"
 
 
 async def _get_json(
@@ -90,7 +90,12 @@ async def _get_json(
     *,
     params: dict[str, Any],
 ) -> Any:
-    response = await client.get(url, params=params)
+    try:
+        response = await client.get(url, params=params)
+    except httpx.RequestError as exc:
+        raise PublicExposureError(
+            f"Public exposure source unavailable ({type(exc).__name__})"
+        ) from exc
     if response.is_error:
         detail = " ".join(response.text.strip().split())[:500]
         raise PublicExposureError(
@@ -100,7 +105,9 @@ async def _get_json(
     try:
         return response.json()
     except ValueError as exc:
-        raise PublicExposureError("Public exposure source returned invalid JSON") from exc
+        raise PublicExposureError(
+            "Public exposure source returned invalid JSON"
+        ) from exc
 
 
 async def _get_list(
@@ -110,9 +117,10 @@ async def _get_list(
     params: dict[str, Any],
 ) -> list[Any]:
     payload = await _get_json(client, url, params=params)
-    if not isinstance(payload, list):
-        raise PublicExposureError("Public exposure source returned an unexpected shape")
-    return payload
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise PublicExposureError("Polymarket v2 returned an unexpected data envelope")
+    return rows
 
 
 async def _kalshi_trades(
@@ -129,10 +137,15 @@ async def _kalshi_trades(
             payload = await _get_json(
                 client,
                 endpoint,
-                params={"ticker": market.external_id, "limit": max(1, min(trade_limit, 100))},
+                params={
+                    "ticker": market.external_id,
+                    "limit": max(1, min(trade_limit, 100)),
+                },
             )
             if not isinstance(payload, dict):
-                raise PublicExposureError("Kalshi trade source returned an unexpected shape")
+                raise PublicExposureError(
+                    "Kalshi trade source returned an unexpected shape"
+                )
             raw_trades = payload.get("trades")
             if not isinstance(raw_trades, list):
                 raw_trades = []
@@ -149,9 +162,15 @@ async def _kalshi_trades(
                         "side": None,
                         "outcome": "YES / NO prices",
                         "size": count,
-                        "price": _kalshi_price(item.get("yes_price_dollars"), item.get("yes_price")),
-                        "yes_price": _kalshi_price(item.get("yes_price_dollars"), item.get("yes_price")),
-                        "no_price": _kalshi_price(item.get("no_price_dollars"), item.get("no_price")),
+                        "price": _kalshi_price(
+                            item.get("yes_price_dollars"), item.get("yes_price")
+                        ),
+                        "yes_price": _kalshi_price(
+                            item.get("yes_price_dollars"), item.get("yes_price")
+                        ),
+                        "no_price": _kalshi_price(
+                            item.get("no_price_dollars"), item.get("no_price")
+                        ),
                         "timestamp": str(item.get("created_time") or ""),
                         "transaction_hash": None,
                         "is_block_trade": bool(item.get("is_block_trade", False)),
@@ -230,195 +249,155 @@ async def fetch_public_exposure(
             "This Polymarket record does not contain the condition ID required for holder lookup."
         )
 
+    condition_id = condition_id.lower()
     base = polymarket_data_api_url.rstrip("/")
+    if not base.endswith("/v2"):
+        base += "/v2"
+    limit = max(1, min(holder_limit, 20))
 
-    # The market-positions endpoint provides the clearest public, wallet-level
-    # view of size, average entry price, and P&L. It can be unavailable for some
-    # deployments or markets, so holder and trade data remain graceful fallbacks.
-    positions_error: str | None = None
-    try:
-        positions_payload = await _get_list(
-            client,
-            f"{base}/v1/market-positions",
-            params={
-                "market": condition_id,
-                "status": "ALL",
-                "sortBy": "TOTAL_PNL",
-                "sortDirection": "DESC",
-                "limit": max(1, min(holder_limit, 20)),
-                "offset": 0,
-            },
-        )
-    except PublicExposureError as exc:
-        positions_payload = []
-        positions_error = str(exc)
+    async def sample(path: str, **params: Any) -> tuple[list, str | None]:
+        # This panel intentionally requests a bounded first page per feed.
+        try:
+            return await _get_list(
+                client, f"{base}/{path}", params={"condition": condition_id, **params}
+            ), None
+        except PublicExposureError as exc:
+            return [], str(exc)
 
-    holders_error: str | None = None
-    try:
-        holders_payload = await _get_list(
-            client,
-            f"{base}/holders",
-            params={
-                "market": condition_id,
-                "limit": max(1, min(holder_limit, 20)),
-                "minBalance": 1,
-            },
-        )
-    except PublicExposureError as exc:
-        # Keep the snapshot useful when one public analytics endpoint is
-        # temporarily unavailable. Positions or trades can still provide a
-        # meaningful visibility surface without pretending the missing data
-        # was returned.
-        holders_payload = []
-        holders_error = str(exc)
-
-    open_interest_error: str | None = None
-    try:
-        oi_payload = await _get_list(client, f"{base}/oi", params={"market": condition_id})
-    except PublicExposureError as exc:
-        oi_payload = []
-        open_interest_error = str(exc)
-
-    trades_error: str | None = None
-    try:
-        trades_payload = await _get_list(
-            client,
-            f"{base}/trades",
-            params={
-                "market": condition_id,
-                "limit": max(1, min(trade_limit, 100)),
-                "offset": 0,
-                "takerOnly": "false",
-            },
-        )
-    except PublicExposureError as exc:
-        trades_payload = []
-        trades_error = str(exc)
-
-    outcomes = polymarket_outcomes(market.raw or {})
-    position_groups: list[dict[str, Any]] = []
-    for group_index, group in enumerate(positions_payload):
-        if not isinstance(group, dict):
-            continue
-        positions = group.get("positions")
-        if not isinstance(positions, list):
-            positions = []
-        clean_positions: list[dict[str, Any]] = []
-        group_outcome: str | None = None
-        for position in positions:
-            if not isinstance(position, dict):
-                continue
-            raw_index = position.get("outcomeIndex")
-            try:
-                outcome_index = int(raw_index) if raw_index is not None else None
-            except (TypeError, ValueError):
-                outcome_index = None
-            outcome = str(position.get("outcome") or "").strip() or _outcome_label(
-                outcomes, outcome_index, group_index
+    statuses = ("OPEN", "CLOSED")
+    (
+        open_sample,
+        closed_sample,
+        holders_sample,
+        oi_sample,
+        trades_sample,
+    ) = await asyncio.gather(
+        *(
+            sample(
+                "positions",
+                status=status,
+                sort_by="TOTAL_PNL",
+                sort_direction="DESC",
+                limit=limit,
             )
-            group_outcome = group_outcome or outcome
-            clean_positions.append(
+            for status in statuses
+        ),
+        sample("holders", limit=limit, min_balance=1),
+        sample("oi"),
+        sample("trades", taker_only="true", limit=max(1, min(trade_limit, 100))),
+    )
+    by_token: dict[str, dict[str, Any]] = {}
+    position_errors = []
+    for status, (rows, error) in zip(
+        statuses, (open_sample, closed_sample), strict=True
+    ):
+        if error:
+            position_errors.append(f"{status}: {error}")
+        for row in rows:
+            if str(row.get("condition_id")).lower() != condition_id:
+                continue
+            token = row.get("token_id", "")
+            outcome = row.get("outcome") or "Unlabeled outcome"
+            group = by_token.setdefault(
+                token, {"token": token, "outcome": outcome, "positions": []}
+            )
+            group["positions"].append(
                 {
-                    "wallet": _wallet(position),
-                    "display_name": _display_name(position, require_public_flag=False),
-                    "verified_profile": bool(position.get("verified", False)),
-                    "asset": str(position.get("asset") or ""),
-                    "condition_id": str(position.get("conditionId") or condition_id),
-                    "average_price": _float(position.get("avgPrice")),
-                    "size": _float(position.get("size")),
-                    "current_price": _float(position.get("currPrice")),
-                    "current_value": _float(position.get("currentValue")),
-                    "cash_pnl": _float(position.get("cashPnl")),
-                    "total_bought": _float(position.get("totalBought")),
-                    "realized_pnl": _float(position.get("realizedPnl")),
-                    "total_pnl": _float(position.get("totalPnl")),
+                    "wallet": _wallet(row),
+                    "display_name": _display_name(row, require_public_flag=False),
+                    "verified_profile": bool(row.get("verified")),
+                    "asset": token,
+                    "condition_id": condition_id,
+                    "average_price": _float(row.get("avg_price")),
+                    "size": _float(row.get("current_size")),
+                    "current_price": _float(row.get("current_price")),
+                    "current_value": _float(row.get("current_value")),
+                    "cash_pnl": None,
+                    "total_bought": None,
+                    "realized_pnl": _float(row.get("realized_pnl")),
+                    "total_pnl": _float(row.get("total_pnl")),
+                    "status": row.get("status"),
                     "outcome": outcome,
-                    "outcome_index": outcome_index,
+                    "outcome_index": row.get("outcome_index"),
                 }
             )
-        position_groups.append(
-            {
-                "token": str(group.get("token") or ""),
-                "outcome": group_outcome or _outcome_label(outcomes, None, group_index),
-                "positions": clean_positions,
-            }
-        )
 
-    holder_groups: list[dict[str, Any]] = []
-    for group_index, group in enumerate(holders_payload):
-        if not isinstance(group, dict):
+    outcomes = polymarket_outcomes(market.raw or {})
+    holders_payload, holders_error = holders_sample
+    holder_groups = []
+    for group in holders_payload:
+        holders = []
+        group_rows = group.get("holders")
+        if not isinstance(group_rows, list) or not all(
+            isinstance(row, dict) for row in group_rows
+        ):
+            holders_error = "Polymarket returned an unreadable holder group"
             continue
-        holders = group.get("holders")
-        if not isinstance(holders, list):
-            holders = []
-        clean_holders: list[dict[str, Any]] = []
-        group_outcome: str | None = None
-        for holder in holders:
-            if not isinstance(holder, dict):
-                continue
-            raw_index = holder.get("outcomeIndex")
-            try:
-                outcome_index = int(raw_index) if raw_index is not None else None
-            except (TypeError, ValueError):
-                outcome_index = None
-            outcome = _outcome_label(outcomes, outcome_index, group_index)
-            group_outcome = group_outcome or outcome
-            amount = _float(holder.get("amount"))
-            clean_holders.append(
+        for row in group_rows:
+            index = row.get("outcome_index")
+            outcome = _outcome_label(outcomes, index)
+            amount = _float(row.get("amount"))
+            holders.append(
                 {
-                    "wallet": _wallet(holder),
-                    "display_name": _display_name(holder),
+                    "wallet": _wallet(row),
+                    "display_name": _display_name(row),
                     "amount": amount,
                     "max_settlement_value": amount,
                     "outcome": outcome,
-                    "outcome_index": outcome_index,
-                    "display_username_public": bool(holder.get("displayUsernamePublic", False)),
+                    "outcome_index": index,
+                    "display_username_public": bool(row.get("display_username_public")),
                 }
             )
-        holder_groups.append(
-            {
-                "token": str(group.get("token") or ""),
-                "outcome": group_outcome or _outcome_label(outcomes, None, group_index),
-                "holders": clean_holders,
-            }
-        )
+        if holders:
+            holder_groups.append(
+                {
+                    "token": group.get("token_id"),
+                    "outcome": holders[0]["outcome"],
+                    "holders": holders,
+                }
+            )
 
-    open_interest = None
-    for item in oi_payload:
-        if not isinstance(item, dict):
-            continue
-        if str(item.get("market") or "").lower() == condition_id.lower():
-            open_interest = _float(item.get("value"))
-            break
+    oi_payload, open_interest_error = oi_sample
+    open_interest = next(
+        (
+            _float(row.get("value"))
+            for row in oi_payload
+            if str(row.get("condition_id")).lower() == condition_id
+        ),
+        None,
+    )
 
-    recent_trades: list[dict[str, Any]] = []
-    for item in trades_payload:
-        if not isinstance(item, dict):
+    trades_payload, trades_error = trades_sample
+    recent_trades = []
+    for row in trades_payload:
+        if str(row.get("condition_id")).lower() != condition_id:
             continue
-        raw_index = item.get("outcomeIndex")
-        try:
-            outcome_index = int(raw_index) if raw_index is not None else None
-        except (TypeError, ValueError):
-            outcome_index = None
-        outcome = str(item.get("outcome") or "").strip() or _outcome_label(
-            outcomes, outcome_index, 0
-        )
+        outcome_index = row.get("outcome_index")
         recent_trades.append(
             {
-                "trade_id": str(item.get("transactionHash") or ""),
-                "wallet": _wallet(item),
-                "display_name": _display_name(item),
-                "side": str(item.get("side") or "").upper() or None,
-                "outcome": outcome,
+                "trade_id": str(row.get("transaction_hash") or ""),
+                "wallet": _wallet(row),
+                "display_name": _display_name(row),
+                "side": row.get("side"),
+                "outcome": row.get("outcome")
+                or _outcome_label(outcomes, outcome_index),
                 "outcome_index": outcome_index,
-                "size": _float(item.get("size")),
-                "price": _float(item.get("price")),
-                "timestamp": _iso_from_epoch(item.get("timestamp")),
-                "transaction_hash": str(item.get("transactionHash") or "") or None,
+                "size": _float(row.get("size")),
+                "price": _float(row.get("price")),
+                "timestamp": _iso_from_epoch(row.get("timestamp")),
+                "transaction_hash": row.get("transaction_hash"),
                 "is_block_trade": False,
             }
         )
     recent_trades.sort(key=lambda item: item.get("timestamp") or "", reverse=True)
+    if (
+        len(position_errors) == 2
+        and holders_error
+        and not holder_groups
+        and open_interest_error
+        and trades_error
+    ):
+        raise PublicExposureError(f"All public feeds failed. {trades_error}")
 
     return {
         "source": source,
@@ -427,16 +406,16 @@ async def fetch_public_exposure(
         "visibility_label": "Public wallet-level exposure and trade visibility",
         "condition_id": condition_id,
         "open_interest": open_interest,
-        "position_groups": position_groups,
+        "position_groups": list(by_token.values()),
         "holder_groups": holder_groups,
         "recent_trades": recent_trades,
         "source_endpoint": base,
-        "positions_error": positions_error,
+        "positions_error": " / ".join(position_errors) or None,
         "holders_error": holders_error,
         "open_interest_error": open_interest_error,
         "trades_error": trades_error,
         "detail": (
-            "Polymarket publishes market-scoped positions, top holders, and trades by public "
+            "This snapshot samples open and closed positions, top holders, and recent taker-side trades by public "
             "wallet. When available, the position surface includes size, average entry price, "
             "and realized or total P&L, making exposure and timing more observable than on a "
             "private account system."
