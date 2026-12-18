@@ -81,29 +81,55 @@ def build_replay():
     frames = [
         (
             "onset",
-            "Impact begins",
-            "Retrospective estimate",
+            "Service trouble",
+            "When customers were affected · estimated later",
             "GitHub later placed the start of customer impact at about 15:00 UTC. The earliest independent report of user-visible symptoms is unknown.",
         ),
         (
             "notice",
-            "First notice",
-            "First public provider update",
+            "Public notice",
+            "GitHub's first status update",
             "GitHub opened its status incident about 71 minutes after the reported onset. Someone seeing a failure firsthand could have learned of it before this update.",
         ),
         (
             "resolved",
-            "Resolution",
-            "Provider marks incident resolved",
+            "Marked resolved",
+            "GitHub says the incident is resolved",
             "The official status interval lasted about 1 hour 44 minutes. That duration is relevant to the 1–3 hour bracket. The contract covers the longest qualifying incident across the entire month.",
         ),
         (
             "reference",
-            "Prior week",
-            "Same weekday and UTC time",
+            "A week earlier",
+            "Optional comparison · same weekday and time",
             "November 3 uses the same child market and the first-notice clock, one week earlier. The contract was younger. Background news and accumulated monthly incidents can differ.",
         ),
     ]
+    stories = {
+        "onset": {
+            "story_title": "Customers could notice trouble before the status page changed.",
+            "story_text": "GitHub later said customer problems began around 15:00 UTC. Its first status update arrived about 71 minutes later. We do not know when the first independent public report appeared.",
+            "result_label": "No observed change",
+            "result_detail": "The recorded ticket price was 25.5¢ on both sides of the estimated start. This record does not show an early price jump.",
+        },
+        "notice": {
+            "story_title": "GitHub posted the news. The recorded price stayed the same.",
+            "story_text": "Someone using the service could have noticed a problem before this update. That is a reason to investigate the timing; it does not establish that anyone had secret information or traded on it.",
+            "result_label": "No observed change",
+            "result_detail": "25.5¢ before the update. 25.5¢ after it. We did not find a price jump ahead of the announcement in the captured record.",
+        },
+        "resolved": {
+            "story_title": "The price rose after recovery, then fell back.",
+            "story_text": "GitHub's official timestamps put this incident at about 1 hour 44 minutes. An incident ending inside the one-to-three-hour range could affect how people value this ticket. That is a possible explanation, not a proven reason for the price move.",
+            "result_label": "20¢ higher, then lower",
+            "result_detail": "The comparison is 26¢ before recovery and 46¢ afterward. The next reading was 38.5¢. The bet still depended on the longest qualifying incident across November.",
+        },
+        "reference": {
+            "story_title": "A week earlier, the recorded price was also steady.",
+            "story_text": "At the same time on November 3, the ticket was recorded at 27¢ before and after this comparison point. The news and the month's outage history were different, so this is background context, not a controlled experiment.",
+            "result_label": "No observed change",
+            "result_detail": "This comparison helps describe the record. It cannot establish a recurring pattern or explain a trader's motives.",
+        },
+    }
     views = []
     for key, title, kicker, detail in frames:
         reference = key == "reference"
@@ -166,6 +192,26 @@ def build_replay():
                         "gap": "—",
                     }
                 )
+        # Show the next observed interval as well as the immediate comparison.
+        # It is not an interpolated tick or a claim that a trade occurred there.
+        next_reading = None
+        if result["after"]:
+            after_end = (
+                result["after"]["timestamp"]
+                + result["after"]["resolution_seconds"]
+            )
+            next_row = min(
+                (r for r in result["prices"] if r["timestamp"] >= after_end),
+                key=lambda r: r["timestamp"],
+                default=None,
+            )
+            if next_row:
+                start = next_row["timestamp"]
+                end = start + next_row["resolution_seconds"]
+                next_reading = {
+                    "value": cents(next_row["price"]),
+                    "range": f"{utc_time(start)[:5]}–{utc_time(end)[:5]}",
+                }
         views.append(
             dict(
                 key=key,
@@ -178,6 +224,8 @@ def build_replay():
                 marks=marks,
                 fills=fills,
                 pair=pair,
+                next_reading=next_reading,
+                **stories[key],
                 complete=result["complete"],
                 ticks=[
                     (chart_x(t + offset), utc_time(t + offset)[:5])

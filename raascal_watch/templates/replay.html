@@ -1,41 +1,111 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Incident Replay · GitHub · RaaScal Watch</title>
-<style>{% include 'replay.css' %}</style></head>
-<body><header class="mast"><div class="brand"><b aria-hidden="true">RW</b> RaaScal Watch</div>
-{% if not standalone %}<nav aria-label="Replay actions"><a href="/incident-replay?download=true">Save offline replay</a> &nbsp; · &nbsp; <a href="/">Dashboard</a></nav>{% endif %}</header>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Replay · GitHub · RaaScal Watch</title>
+  <style>{% include 'replay.css' %}</style>
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><b aria-hidden="true">RW</b> RaaScal Watch <span>Incident replay</span></div>
+  {% if not standalone %}<nav aria-label="Replay actions"><a href="/incident-replay?download=true">Save offline replay</a><a href="/">Dashboard</a></nav>{% endif %}
+</header>
 <main>
-<div class="intro"><p class="eyebrow">Incident replay &nbsp; / &nbsp; GitHub &nbsp; / &nbsp; 10 Nov 2026</p>
-<h1>Did the market move before GitHub spoke?</h1>
-<p class="dek">One outage, four points of comparison. Follow the YES side of Polymarket’s <strong>1–3 hour</strong> contract for GitHub’s longest critical incident in November.</p></div>
-<section class="switcher" aria-label="Compare incident checkpoints">
-{% for v in views %}<input class="selector" type="radio" name="clock" id="pick-{{ v.key }}" {% if v.key == 'notice' %}checked{% endif %}><label for="pick-{{ v.key }}">{{ v.title }}</label>{% endfor %}
-{% for v in views %}
-<article class="frame" id="frame-{{ v.key }}"><div class="framehead"><div><p class="eyebrow">{{ v.kicker }}</p><h2>{{ v.day }} <span>·</span> {{ '≈' if v.key == 'onset' }}{{ v.time }} UTC</h2></div><div class="movement"><strong>{{ v.change }}</strong><small>YES-price change</small></div></div>
-<p class="annotation">{{ v.detail }}</p>
-<div class="chart">
-<svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-{{v.key}}"><title id="chart-{{v.key}}">YES-price observations and executed YES trades, thirty minutes either side of {{ v.title }}. Change {{v.change}}.</title>
-{% for y, label in [(38,'100¢'),(71,'75¢'),(104,'50¢'),(137,'25¢'),(170,'0¢')] %}<line class="grid" x1="57" x2="682" y1="{{y}}" y2="{{y}}"/><text class="axis" x="46" y="{{y+4}}" text-anchor="end">{{label}}</text>{% endfor %}
-<line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">{{ v.title }}</text>
-{% for m in v.marks %}<line class="bucket" x1="{{m.x}}" x2="{{m.end}}" y1="{{m.y}}" y2="{{m.y}}"><title>{{m.time}} UTC · {{m.value}} · 5-minute YES price</title></line>{% endfor %}
-{% for f in v.fills if f.outcome == 'Yes' %}<circle cx="{{f.x}}" cy="{{f.y}}" r="5.4" class="fill"><title>{{f.time}} UTC · {{f.size|int if f.size == f.size|int else f.size}} YES shares at {{f.value}}</title></circle>{% endfor %}
-{% for x,t in v.ticks %}<text class="axis" x="{{x}}" y="194" text-anchor="middle">{{t}}</text>{% endfor %}</svg></div>
-<div class="legend"><span><i></i>5-minute YES price</span><span><i class="dot"></i>Executed YES trade</span><span>UTC · bins fully inside the hour</span></div>
-<div class="observations">{% for p in v.pair %}<div><p>{{p.label}} checkpoint</p><strong>{{p.value}}</strong><small>{{p.range}} UTC · edge {{p.gap}} from checkpoint</small></div>{% endfor %}
-<div><p>Taker fills · both outcomes</p><strong>{{ v.fills|length if v.complete else 'Unknown' }}</strong><small>{% if v.fills %}{% for f in v.fills %}{{f.time}} · {{f.side}} {{f.size|int if f.size == f.size|int else f.size}} {{f.outcome|upper}} at {{f.value}}{{'; ' if not loop.last}}{% endfor %}{% else %}{{'Returned in the one-hour window' if v.complete else 'Trade coverage incomplete'}}{% endif %}</small></div></div>
-</article>{% endfor %}
-</section>
-<div class="notes"><section><p class="eyebrow">The rule</p><h3>Which clock decides the payout?</h3>
-<p>The published rules use GitHub’s official incident start and resolution times. They require critical impact and exclude scheduled maintenance and incidents affecting only the specified Copilot components. The child market accepted orders on November 2.</p>
-<p>The current record lists critical impact. Severity at resolution and the rule wording in effect on November 10 still need contemporaneous records.</p></section>
-<section><p class="eyebrow">The reading</p><h3>What warrants a closer look?</h3>
-<p>YES stayed at 25.5¢ in the buckets around the first notice. The recovery comparison spans 26¢ to 46¢. The taker feed shows one fill from 14:00–19:00 UTC, a 20-share YES buy at 29¢ after resolution.</p>
-<p>The next five-minute observation after 46¢ was 38.5¢. Thin trading, new public information and the monthly maximum all matter. This case cannot establish motive or a recurring outage signal.</p></section></div>
-<details><summary>Method and source records</summary><div class="audit">
-<p>Evidence captured {{case.sources[0].retrieved_at[:10]}}. Positive-width five-minute price buckets and taker-side executions come from separate Polymarket feeds. The chart price type beyond the published bucket is unspecified. Each comparison uses the closest bucket wholly before and wholly after the checkpoint, each within five minutes of its nearest edge. Overlapping buckets, exact ticks and settlement rows are excluded from the calculation. Gaps remain visible.</p>
-<p>Both five-hour extracts run from 14:00 through 19:00 UTC (end exclusive). The prior week is a descriptive reference. Background conditions and venue health were not independently matched. The retrospective onset comes from a resolution post revised November 13.</p>
-<dl><dt>Event / child market</dt><dd>{{ case.event_id }} / {{ case.market_id }}</dd><dt>Condition ID</dt><dd>{{case.condition_id}}</dd><dt>YES token</dt><dd>{{case.yes_token}}</dd></dl>
-<p><a href="{{case.market_url}}">Contract and resolution rules</a> · <a href="https://www.githubstatus.com/incidents/{{case.incident_id}}">GitHub incident report</a></p>
-<p><a download="github-november-evidence.json" href="{{data_uri}}">Download the observations and source log (JSON)</a></p>
-</div></details>
-<footer>RaaScal Watch <span>Incident Replay · GitHub, November 2026</span></footer></main></body></html>
+  <section class="hero" aria-labelledby="page-title">
+    <div class="intro">
+      <p class="eyebrow">A real outage. A real bet. &nbsp; / &nbsp; 10 Nov 2026</p>
+      <h1 id="page-title">Did the price move before GitHub announced the outage?</h1>
+      <p class="dek">Start with what people were betting on. Then compare the service failure, the public update and the recorded prices.</p>
+    </div>
+    <aside class="ticket" aria-label="The bet explained">
+      <div class="ticket-top"><span>The YES ticket</span><strong>$1 <small>if it wins</small></strong></div>
+      <p class="ticket-question">“GitHub’s longest qualifying outage this November will last <em>1–3 hours.</em>”</p>
+      <p class="ticket-definition">A YES share works like a ticket: it pays <b>$1 if that answer is right</b>, or <b>$0 if it is wrong</b>. People buy and sell it before the result is known. Here, 1–3 hours means at least one hour and less than three.</p>
+      <p class="ticket-foot">Only certain serious outages count under the rules. The result depends on the longest qualifying incident <strong>starting in November</strong>. A longer incident later in the month could change the answer.</p>
+    </aside>
+  </section>
+
+  <section class="replay" aria-labelledby="replay-title">
+    <div class="section-heading"><div><p class="eyebrow">Follow the sequence</p><h2 id="replay-title">Three moments. Different information.</h2></div><p>All times UTC · select a moment</p></div>
+    <div class="switcher" role="group" aria-label="Choose a moment in the incident">
+      {% for v in views %}
+      <input class="selector" type="radio" name="clock" id="pick-{{ v.key }}" aria-controls="frame-{{ v.key }}" {% if v.key == 'notice' %}checked{% endif %}>
+      <label class="step-label {{ 'context-label' if v.key == 'reference' else '' }}" for="pick-{{ v.key }}">
+        {% if v.key == 'reference' %}<span>Compare a week earlier</span><small>Nov 3 · background context</small>
+        {% else %}<span class="step-number" aria-hidden="true">{{ loop.index }}</span><span class="step-copy"><strong>{{ v.title }}</strong><small>{{ '≈ ' if v.key == 'onset' }}{{ v.time[:5] }} <span>UTC</span></small></span>{% endif %}
+      </label>
+      {% endfor %}
+      <div class="time-gaps" aria-label="Elapsed time between the three moments">
+        <p><span aria-hidden="true">↳</span> About <strong>71 minutes</strong> before GitHub’s first status update</p>
+        <p><span aria-hidden="true">↳</span> <strong>1 hour 44 minutes</strong> on the official incident clock</p>
+      </div>
+
+      {% for v in views %}
+      <article class="frame" id="frame-{{ v.key }}" aria-labelledby="story-{{ v.key }}">
+        <div class="frame-intro">
+          <p class="eyebrow">{{ v.day }} · {{ '≈ ' if v.key == 'onset' }}{{ v.time[:5] }} UTC</p>
+          <h3 id="story-{{ v.key }}">{{ v.story_title }}</h3>
+          <p class="annotation">{{ v.story_text }}</p>
+        </div>
+
+        <div class="price-story {{ 'three-prices' if v.key == 'resolved' and v.next_reading else '' }}" aria-label="Recorded ticket prices around this moment">
+          {% for p in v.pair %}
+          <div class="price-card {{ 'after-price' if loop.last else '' }}">
+            <p>{{ 'Before' if loop.first else 'After' }} <span>{{ 'the public update' if v.key == 'notice' else ('GitHub marked it resolved' if v.key == 'resolved' else ('the estimated start' if v.key == 'onset' else 'the comparison time')) }}</span></p>
+            <strong>{{ p.value }}</strong>
+            <small>{{ p.range }} UTC</small>
+          </div>
+          {% if loop.first %}<span class="price-connector" aria-hidden="true">{{ '→' if v.key == 'resolved' else '=' }}</span>{% endif %}
+          {% endfor %}
+          {% if v.key == 'resolved' and v.next_reading %}<span class="price-connector later-connector" aria-hidden="true">→</span><div class="price-card next-price"><p>Then <span>the next reading</span></p><strong>{{ v.next_reading.value }}</strong><small>{{ v.next_reading.range }} UTC</small></div>{% endif %}
+        </div>
+
+        <div class="finding {{ 'finding-moved' if v.key == 'resolved' else '' }}"><span class="finding-mark" aria-hidden="true">{{ '↗' if v.key == 'resolved' else '—' }}</span><div><strong>{{ v.result_label }}</strong><p>{{ v.result_detail }}</p></div></div>
+        <p class="price-note">These are historical <strong>YES-ticket price readings</strong>. They do not show that anyone could buy or sell at those exact prices. Completed trades are listed below.</p>
+
+        <details class="chart-details">
+          <summary>See the price chart and recorded trades <span>30 minutes before and after this moment</span></summary>
+          <div class="chart">
+            <svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-{{ v.key }}">
+              <title id="chart-{{ v.key }}">Recorded YES-ticket prices and completed YES trades, thirty minutes either side of {{ v.title }}. Prices use the full zero to one hundred cent scale.</title>
+              {% for y, label in [(38,'100¢'),(71,'75¢'),(104,'50¢'),(137,'25¢'),(170,'0¢')] %}<line class="grid" x1="57" x2="682" y1="{{ y }}" y2="{{ y }}"/><text class="axis" x="46" y="{{ y+4 }}" text-anchor="end">{{ label }}</text>{% endfor %}
+              <line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">{{ v.title }}</text>
+              {% for m in v.marks %}<line class="bucket" x1="{{ m.x }}" x2="{{ m.end }}" y1="{{ m.y }}" y2="{{ m.y }}"><title>{{ m.time }} UTC · {{ m.value }} · recorded five-minute YES price</title></line>{% endfor %}
+              {% for f in v.fills if f.outcome == 'Yes' %}<circle cx="{{ f.x }}" cy="{{ f.y }}" r="5.4" class="fill"><title>{{ f.time }} UTC · {{ f.size|int if f.size == f.size|int else f.size }} YES shares at {{ f.value }}</title></circle>{% endfor %}
+              {% for x,t in v.ticks %}<text class="axis" x="{{ x }}" y="194" text-anchor="middle">{{ t }}</text>{% endfor %}
+            </svg>
+          </div>
+          <div class="legend"><span><i></i>Recorded price in each five-minute interval</span><span><i class="dot"></i>Completed YES trade</span></div>
+          <div class="trade-record"><div><p>Recorded trades in this hour</p><strong>{{ v.fills|length if v.complete else 'Unknown' }}</strong></div><p>{% if v.fills %}{% for f in v.fills %}{{ f.time }} UTC · {{ f.side|capitalize }} of {{ f.size|int if f.size == f.size|int else f.size }} {{ f.outcome|upper }} shares at {{ f.value }} each.{{ ' ' if not loop.last }}{% endfor %}{% else %}{{ 'No trades were returned in the retrieved feed for this one-hour window.' if v.complete else 'The available trade records do not cover this full hour.' }}{% endif %} This is a count from the retrieved feed, not proof of all activity everywhere.</p></div>
+          <p class="technical-note">Exact comparison time: {{ v.time }} UTC. {% for p in v.pair %}{{ p.label }} reading: {{ p.range }} UTC; its nearest edge is {{ p.gap }} from that time. {{ ' ' if not loop.last }}{% endfor %}Only full five-minute intervals are compared; the chart leaves missing intervals empty.</p>
+        </details>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="explanation" aria-labelledby="analogy-title">
+    <div class="analogy"><p class="eyebrow">A familiar comparison</p><h2 id="analogy-title">Think of a bet on the longest train delay this month.</h2><p>Passengers may notice trouble before the station board changes. But the bet uses the railway’s official times to decide how long the delay lasted.</p><p>Here, GitHub’s status record is that board. <strong>When people first felt the outage and when the official clock started are different questions.</strong></p></div>
+    <div class="rules"><p class="eyebrow">How this bet is decided</p><h3>The official record sets the clock.</h3><p>The published rules measure from GitHub’s official incident start to its resolution. Only incidents that meet the rules’ “critical” severity requirement count.</p><p>Scheduled maintenance and outages limited to the specified Copilot components are excluded. The report saved after the event labels this incident critical; we still need copies saved at the time to confirm the label at resolution and the exact rules traders saw that day.</p></div>
+  </section>
+
+  <section class="takeaway" aria-labelledby="takeaway-title"><p class="eyebrow">Why a security team should care</p><h2 id="takeaway-title">Early knowledge could matter. This record does not show someone used it.</h2><div class="takeaway-grid"><div><span>01</span><h3>Who could know first?</h3><p>A person experiencing the failure could notice it before the provider posts an update. The earliest independent public report is still unknown.</p></div><div><span>02</span><h3>Who shapes the official record?</h3><p>The reported start, recovery and severity can affect how an outage fits the betting rules.</p></div><div><span>03</span><h3>What would support a stronger claim?</h3><p>More complete trading records, dated public reports and evidence connecting a trade to someone’s knowledge.</p></div></div><p class="takeaway-close">This case does not establish insider trading, intent or a repeatable warning signal.</p></section>
+
+  <details class="method"><summary>Evidence, limitations and source records</summary><div class="audit">
+    <h3>What was actually captured?</h3>
+    <p>Evidence captured {{ case.sources[0].retrieved_at[:10] }}. The incident extract runs from 14:00 to 19:00 UTC on November 10. It returned one completed trade: a purchase of 20 YES shares at 29¢ each, after GitHub marked the incident resolved. Price readings and completed trades come from separate Polymarket feeds.</p>
+    <p>The price did not change in the readings immediately around the first GitHub status update: 25.5¢ before and 25.5¢ after. Around resolution, the comparable readings were 26¢ and 46¢, followed by 38.5¢. The higher reading followed public news; the data cannot tell us why it changed. The bet concerned the longest qualifying incident in the whole month.</p>
+    <h3>What is still unknown?</h3>
+    <p>The earliest independent public report of user-visible trouble is unknown. The estimated 15:00 UTC onset comes from GitHub’s resolution report, revised November 13. We do not have an archived copy of the rule wording in effect on November 10 or confirmation of the incident’s severity at resolution. The version of the rules captured later uses GitHub’s official incident start and resolution times, requires critical impact and excludes scheduled maintenance and incidents limited to specified Copilot components. Those captured rules also exclude revisions made after the incident was marked resolved.</p>
+    <p>This particular 1–3 hour bet accepted orders on November 2. The prior-week extract uses the same bet and the same weekday and UTC time. It is background context: the contract was younger and other news or incidents could differ. The historical order book was not captured, so these price readings do not establish how much could have been bought or sold at those prices.</p>
+    <h3>How the comparisons work</h3>
+    <p>Five-minute price buckets and taker-side executions are separate source records. The chart’s price type beyond the published bucket is unspecified. Each comparison uses the closest bucket wholly before and wholly after the checkpoint, each within five minutes of its nearest edge. Overlapping buckets, exact ticks and settlement rows are excluded. Gaps remain visible. Both five-hour extracts end at 19:00 UTC, exclusive.</p>
+    <dl><dt>Event / specific bet</dt><dd>{{ case.event_id }} / {{ case.market_id }}</dd><dt>Condition ID</dt><dd>{{ case.condition_id }}</dd><dt>YES token</dt><dd>{{ case.yes_token }}</dd></dl>
+    <p class="source-links"><a href="{{ case.market_url }}">Bet and resolution rules</a><a href="https://www.githubstatus.com/incidents/{{ case.incident_id }}">GitHub incident report</a></p>
+    <p><a download="github-november-evidence.json" href="{{ data_uri }}">Download the observations and source log (JSON)</a></p>
+  </div></details>
+  <footer>RaaScal Watch <span>Historical evidence · GitHub, November 2026</span></footer>
+</main>
+</body>
+</html>

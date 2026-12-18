@@ -23,11 +23,11 @@ The company named in the market is not always the only party exposed. An organiz
 
 RaaScal Watch is intended to surface that changed incentive environment before the signal is accepted at face value.
 
-## Version 0.10.0 · Incident Replay
+## Version 0.10.1 · Plain-language Incident Replay
 
-Select **Incident Replay** in the dashboard or visit `/incident-replay`. Switch between impact, first public notice, resolution and the prior Tuesday. The built-in GitHub case works before the first scan and without network access. **Save offline replay** exports the interactive page for rehearsal or projection in any modern browser. Expand **Method and source records** to download the evidence and retrieval log.
+Select **Incident Replay** in the dashboard or visit `/incident-replay`. A $1 ticket example explains the bet before the timeline: will GitHub's longest qualifying critical incident starting in November last at least one hour, but less than three? Follow the service trouble, public notice and recovery, then compare the recorded ticket prices. The built-in case works before the first scan and without network access. **Save offline replay** exports the interactive page for rehearsal or projection in any modern browser. Detailed charts, methodology and the evidence download remain available in expandable sections.
 
-The November 10 case follows the YES side of child market 6598314, which pays on the longest qualifying GitHub incident in November. Five-minute price observations, reported taker fills and revised provider timestamps each have their own meaning. The closest clean price buckets around first notice were both 25.5¢. The buckets around resolution were 26¢ and 46¢. One 20-share YES buy at 29¢ appeared in the five-hour extract. The sample is descriptive.
+The November 10 replay uses market 6598314 and preserves its original evidence. The recorded price was 25.5¢ before and after GitHub's first update. Around recovery it moved from 26¢ to 46¢, followed by 38.5¢ in the next observation. A separate trade record shows a purchase of 20 YES shares at 29¢ after recovery. Recorded prices and completed purchases are different kinds of evidence. This captured record does not establish advance knowledge, motive or a recurring pattern. The bet depended on the entire month's longest qualifying incident, not this outage alone.
 
 The reproducible capture is in `tools/capture_github_replay.py`. To compare a later capture, run `python tools/capture_github_replay.py --output /tmp/github-replay-new.json`. Review any source or rule revisions before changing the frozen case or its interpretation. The Polymarket public-exposure panel also uses Data API v2 for positions, holders, open interest and recent trades. It shows bounded first-page samples, with open and closed positions requested independently.
 

@@ -33,6 +33,10 @@ def test_replay_preserves_source_identity_and_observed_result():
         ("17:50–17:55", "26¢"),
         ("18:00–18:05", "46¢"),
     ]
+    assert frames["resolved"]["next_reading"] == {
+        "value": "38.5¢",
+        "range": "18:05–18:10",
+    }
     assert [
         (t["time"], t["value"], t["size"]) for t in frames["resolved"]["fills"]
     ] == [("17:57:31", "29¢", 20)]

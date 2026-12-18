@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 · Plain-language Incident Replay
+
+- Explain the monthly outage bet with a $1 ticket example and a familiar official-timing analogy.
+- Lead with the incident sequence and large before/after prices; show the next recovery reading so the 46¢ peak is not presented on its own.
+- Keep the full price chart, recorded trades, method, source records, and evidence download available beneath the plain-language story.
+- Preserve the frozen evidence, source intervals, and uncertainty about advance knowledge, the historical rules, and incident classification at resolution.
+
 ## 0.10.0 · Incident Replay
 
 - Added a frozen, downloadable GitHub outage replay with a same-time prior-week reference, verified token and contract identifiers, separate price and fill evidence, and a reproducible first-party capture.
