@@ -8,3 +8,5 @@ data/*.db-shm
 data/*.db-wal
 exports/
 .DS_Store
+# Private rehearsal decks and notes can override the public bundled presentation.
+/presentation/

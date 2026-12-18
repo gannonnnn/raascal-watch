@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.2 · Presentation rehearsal
+
+- Add the BSides presentation at `/presentation`, with a dashboard link and a downloadable self-contained copy.
+- Add `start-raascal-presentation.command` to open the first slide with the dashboard available for the demonstration.
+- Wait for the requested page to be ready before opening the browser. Reuse a running matching version and explain how to stop an older listener without terminating it automatically.
+- Keep presentation startup local and quiet: it does not start a new background market scan unless explicitly enabled.
+
 ## 0.10.1 · Plain-language Incident Replay
 
 - Explain the monthly outage bet with a $1 ticket example and a familiar official-timing analogy.

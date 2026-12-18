@@ -289,6 +289,22 @@ bash start-raascal-watch.command
 
 The earlier `start-demo.command` filename remains as a backward-compatible launcher, but it no longer seeds demo data.
 
+### Practice the BSides talk
+
+Use the presentation launcher to open the cover slide:
+
+```bash
+bash start-raascal-presentation.command
+```
+
+The slides are at `http://127.0.0.1:8000/presentation#slide=1`. The dashboard remains at `http://127.0.0.1:8000/`, and its **Presentation** link returns to the deck. To save an offline copy, visit `/presentation?download=true`.
+
+A local `presentation/RaaScal_Watch_BSides_Presentation.html` overrides the bundled slides when present. The `presentation/` folder is ignored by Git so a private rehearsal copy can stay out of the public repository.
+
+The launcher waits until the page is ready. If the matching RaaScal Watch version is already running, it opens that server. If an older or different server occupies the port, stop your earlier RaaScal terminal with Control-C and launch again; the script never kills another process. Keep your existing `.env` and `data/` when updating an installation.
+
+Presentation startup skips automatic market scans so rehearsal does not depend on API availability. Open the dashboard and select **Run scan** when you want new observations; the presentation's dated examples remain fixed. `RAASCAL_PORT` can select another local port, and `RAASCAL_OPEN_BROWSER=false` suppresses automatic browser opening.
+
 For manual setup:
 
 ```bash

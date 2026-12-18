@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
@@ -34,7 +34,7 @@ from .review import (
     normalize_reason_codes,
 )
 from .scanner import Scanner, ScannerBusyError
-from .settings import get_settings
+from .settings import PROJECT_ROOT, get_settings
 from .text import utcnow
 from .watchlist import WatchlistError, load_watchlist
 
@@ -214,6 +214,20 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.mount("/static", StaticFiles(directory=str(PACKAGE_DIR / "static")), name="static")
+
+
+@app.get("/presentation", response_class=FileResponse)
+def presentation(download: bool = False) -> FileResponse:
+    """Serve the same self-contained slides used by the offline rehearsal copy."""
+    presentation_file = PROJECT_ROOT / "presentation" / "RaaScal_Watch_BSides_Presentation.html"
+    if not presentation_file.is_file():
+        presentation_file = PACKAGE_DIR / "templates" / "presentation.html"
+    return FileResponse(
+        presentation_file,
+        media_type="text/html",
+        filename="RaaScal_Watch_BSides_Presentation.html" if download else None,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @app.get("/incident-replay", response_class=HTMLResponse)
@@ -540,7 +554,12 @@ async def api_scan_cancel() -> JSONResponse:
 @app.get("/health/live")
 async def liveness() -> dict[str, Any]:
     # Cheap liveness is independent of expensive analytics or SQLite locks.
-    return {"status": "ok", "version": __version__, "scanner_running": scanner.is_running}
+    return {
+        "status": "ok",
+        "application": "raascal-watch",
+        "version": __version__,
+        "scanner_running": scanner.is_running,
+    }
 
 
 @app.post("/api/matches/{match_id}/feedback")

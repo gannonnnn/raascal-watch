@@ -173,69 +173,7 @@
                 {% if review.review_decision %}
                   <span class="assessment-badge decision-{{ review.review_decision }}">{{ review_decision_labels.get(review.review_decision, review.review_decision | replace('_', ' ') | title) }}</span>
                 {% elif review.acknowledged_at %}
-                  <span class="assessment-badge legacy-reviewed">Legacy reviewed</span>
-                {% else %}
-                  <span class="assessment-badge not-assessed">Not assessed</span>
-                {% endif %}
-              </div>
-            </div>
-
-            <h5>Likely role</h5>
-            <div class="role-row" aria-label="Likely organization roles">
-              {% for role in review.roles %}<span class="role-badge">{{ role }}</span>{% endfor %}
-            </div>
-
-            {% if review.materiality %}
-              {% set mat = review.materiality %}
-              {% set dims = mat.dimensions %}
-              <section class="materiality-brief materiality-brief-{{ mat.gate }}">
-                <div class="materiality-brief-heading">
-                  <div><p class="eyebrow">Materiality gate</p><h5>{{ mat.gate_label }}</h5></div>
-                  <strong>{{ mat.materiality_score }}/100</strong>
-                </div>
-                <div class="materiality-answer-grid">
-                  <div>
-                    <h6>Is this more than a keyword monitor?</h6>
-                    <strong>{{ 'Yes—relationship evidence extends beyond a direct phrase match' if dims.relationship.more_than_keyword else 'The relationship began with a direct phrase match; actionability did not' }}</strong>
-                    <p>{{ dims.relationship.label }}. {{ dims.relationship.rationale }}</p>
-                  </div>
-                  <div>
-                    <h6>Why does this require action?</h6>
-                    <strong>{{ mat.why_action }}</strong>
-                    <ul>{% for driver in mat.drivers %}<li>{{ driver }}</li>{% endfor %}</ul>
-                  </div>
-                  <div>
-                    <h6>What changed today?</h6>
-                    <strong>{{ dims.market_movement.label }}</strong>
-                    <ul>{% for change in mat.what_changed %}<li>{{ change }}</li>{% endfor %}</ul>
-                  </div>
-                  <div>
-                    <h6>Is the money or activity material?</h6>
-                    <strong>{{ dims.economic_exposure.label }}</strong>
-                    <ul>{% for fact in dims.economic_exposure.facts %}<li>{{ fact }}</li>{% endfor %}</ul>
-                    <small>{{ dims.economic_exposure.caveat }}</small>
-                  </div>
-                  <div>
-                    <h6>Could anyone realistically influence it?</h6>
-                    <strong>{{ dims.influenceability.label }} · {{ dims.influenceability.score }}/100</strong>
-                    <ul>{% for reason in dims.influenceability.rationales %}<li>{{ reason }}</li>{% endfor %}</ul>
-                  </div>
-                  <div>
-                    <h6>What should the company do differently?</h6>
-                    <strong>{{ mat.response.headline }}</strong>
-                    <ol>{% for step in mat.response.steps %}<li>{{ step }}</li>{% endfor %}</ol>
-                  </div>
-                </div>
-                {% if review.risk_breakdown %}
-                  <details class="score-breakdown">
-                    <summary>Why the retrieval score is {{ review.risk_score }}/100</summary>
-                    <p>{{ review.risk_breakdown.explanation }}</p>
-                    <div class="score-component-list">
-                      {% for component in review.risk_breakdown.components %}
-                        <div class="score-component {{ 'context-component' if component.type == 'context' else '' }}"><strong>{{ '+' if component.points > 0 else '' }}{{ component.points }}</strong><span>{{ component.label }}</span><small>{{ component.evidence }}</small></div>
-                      {% endfor %}
-                    </div>
-                    {% if review.risk_breakdown.cap_applied %}<p class="score-cap-note">Raw additive score: {{ review.risk_breakdown.raw_score }}. The displayed retrieval score is capped at 100; the materiality gate—not the cap—determines today’s queue.</p>{% endif %}
+                  <span class="ass…1012 tokens truncated…p>{% endif %}
                   </details>
                 {% endif %}
               </section>
@@ -439,6 +377,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <a class="field-note-link" href="/presentation#slide=1">Presentation</a>
       <a class="field-note-link" href="/incident-replay">Incident Replay</a>
       <div id="system-state" class="system-state {{ 'running' if scanner_running else '' }}">
         <span></span><b id="system-state-text">{{ 'Scanning' if scanner_running else 'Ready' }}</b>

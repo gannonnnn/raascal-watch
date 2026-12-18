@@ -28,6 +28,17 @@ for required in .env.example .gitignore; do
   fi
 done
 
+RAASCAL_LAUNCH_PORT="${RAASCAL_PORT:-8000}"
+RAASCAL_LAUNCH_PATH="${RAASCAL_LAUNCH_PATH:-/}"
+if python3 -m raascal_watch.launcher check --port "$RAASCAL_LAUNCH_PORT" --path "$RAASCAL_LAUNCH_PATH"; then
+  exit 0
+else
+  RAASCAL_LAUNCH_STATUS=$?
+  if [ "$RAASCAL_LAUNCH_STATUS" -ne 3 ]; then
+    exit "$RAASCAL_LAUNCH_STATUS"
+  fi
+fi
+
 if [ ! -d .venv ]; then
   echo "[1/5] Creating the local Python environment..."
   python3 -m venv .venv
@@ -69,14 +80,14 @@ raascal-watch sync-profiles --defaults "$PWD/config/watchlist.defaults.yaml"
 raascal-watch validate-config
 raascal-watch purge-demo
 
-echo "[5/5] Starting the local dashboard..."
+echo "[5/5] Starting RaaScal Watch..."
 echo
-echo "RaaScal Watch is opening at http://127.0.0.1:8000"
+echo "RaaScal Watch will open at http://127.0.0.1:$RAASCAL_LAUNCH_PORT$RAASCAL_LAUNCH_PATH"
 echo "The default dashboard shows active contracts only; historical records are under Archive."
 echo "Dashboard totals and reviewer calibration load after the browser opens."
 echo "Scan progress appears above the dashboard. Stop scan retains committed batches."
 echo "Keep this window open. Press Control-C here to stop the service."
 echo
 
-( sleep 2; open http://127.0.0.1:8000 >/dev/null 2>&1 || true ) &
-exec python -m raascal_watch.cli serve
+python -m raascal_watch.launcher wait --port "$RAASCAL_LAUNCH_PORT" --path "$RAASCAL_LAUNCH_PATH" &
+exec python -m raascal_watch.cli serve --host 127.0.0.1 --port "$RAASCAL_LAUNCH_PORT"
