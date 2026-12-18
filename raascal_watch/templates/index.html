@@ -142,7 +142,7 @@
     </div>
 
     <div class="alert-actions">
-      {% if has_incident_replay(item.source, item.external_id) %}<a class="field-note-link" href="/incident-replay">Replay the Nov 10 incident</a>{% endif %}
+      {% if has_incident_replay(item.source, item.external_id) %}<a class="field-note-link" href="/incident-replay?case=github">Replay the Nov 10 GitHub incident</a>{% endif %}
       <a class="field-note-link" href="/field-note/{{ item.market_id }}" target="_blank" rel="noreferrer">Open Field Note</a>
       {% if view == 'active' %}
         <span class="review-progress {{ 'complete' if item.all_reviewed else ('partial' if item.reviewed_count else '') }}">

@@ -40,7 +40,7 @@ def local_server(health, presentation_status):
     "application,version,page_status,expected",
     [
         ("raascal-watch", __version__, 200, "ready"),
-        ("raascal-watch", "0.10.1", 200, "occupied"),
+        ("raascal-watch", "0.10.2", 200, "occupied"),
         ("different-app", __version__, 200, "occupied"),
         ("raascal-watch", __version__, 404, "occupied"),
     ],
@@ -54,6 +54,23 @@ def test_existing_server_must_match_and_serve_the_presentation(
         # A check leaves even an outdated or unrelated listener running.
         assert server_state(port, "/presentation#slide=1") == expected
     assert server_state(port, "/presentation#slide=1") == "free"
+
+
+def test_replay_launcher_accepts_the_casebook_path(monkeypatch):
+    import raascal_watch.launcher as launcher
+
+    checked = []
+
+    def free_server(port, path):
+        checked.append((port, path))
+        return "free"
+
+    monkeypatch.setattr(launcher, "server_state", free_server)
+    monkeypatch.setattr(
+        launcher.sys, "argv", ["launcher", "check", "--port", "8765", "--path", "/incident-replay"]
+    )
+    assert launcher.main() == 3
+    assert checked == [(8765, "/incident-replay")]
 
 
 def test_private_rehearsal_override_and_download(tmp_path, monkeypatch):

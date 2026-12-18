@@ -55,7 +55,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("check", "wait"))
     parser.add_argument("--port", type=int, default=8000)
-    parser.add_argument("--path", choices=("/", "/presentation#slide=1"), default="/")
+    parser.add_argument(
+        "--path", choices=("/", "/presentation#slide=1", "/incident-replay"), default="/"
+    )
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")

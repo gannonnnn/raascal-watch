@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager, suppress
 from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlencode
 
 from fastapi import FastAPI, HTTPException, Query, Request
@@ -231,11 +231,25 @@ def presentation(download: bool = False) -> FileResponse:
 
 
 @app.get("/incident-replay", response_class=HTMLResponse)
-def incident_replay(request: Request, download: bool = False) -> HTMLResponse:
-    headers = {"Content-Disposition": 'attachment; filename="RaaScal-Watch-Incident-Replay.html"'} if download else {}
+def incident_replay(
+    request: Request,
+    download: bool = False,
+    case: Literal["story", "hyperliquid", "impact", "security", "github"] = Query(default="story"),
+) -> HTMLResponse:
+    headers = {"Cache-Control": "no-store"}
+    if download:
+        headers["Content-Disposition"] = (
+            f'attachment; filename="RaaScal_Watch_Incident_Replay_v{__version__}.html"'
+        )
     return templates.TemplateResponse(
         request=request, name="replay.html",
-        context={**build_replay(), "standalone": download}, headers=headers,
+        context={
+            **build_replay(),
+            "active_case": case,
+            "app_version": __version__,
+            "standalone": download,
+        },
+        headers=headers,
     )
 
 

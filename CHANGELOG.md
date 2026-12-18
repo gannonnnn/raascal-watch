@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.3 · Talk cases in Incident Replay
+
+- Open Incident Replay with the reported journalist story, then offer the historical Hyperliquid contract, Bonterra/VGS business impact and the security review threshold from the talk.
+- Keep the original GitHub timeline and evidence download available at `/incident-replay?case=github`. Its frozen observations and numerical comparisons are unchanged.
+- Explain when to note a relevant bet, review a plausible opportunity to influence it and escalate when credible evidence supports a threat.
+- Show the app version and evidence date, prevent browser caching, and export all cases in one self-contained, versioned HTML file.
+- Link the exact GitHub market and its Field Note directly to the preserved GitHub case.
+- Add `start-raascal-replay.command` to open the updated cases when the local page is ready, with automatic scans disabled unless explicitly enabled.
+
 ## 0.10.2 · Presentation rehearsal
 
 - Add the BSides presentation at `/presentation`, with a dashboard link and a downloadable self-contained copy.

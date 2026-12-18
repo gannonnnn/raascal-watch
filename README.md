@@ -23,9 +23,25 @@ The company named in the market is not always the only party exposed. An organiz
 
 RaaScal Watch is intended to surface that changed incentive environment before the signal is accepted at face value.
 
-## Version 0.10.1 · Plain-language Incident Replay
+## Version 0.10.3 · Incident Replay follows the talk
 
-Select **Incident Replay** in the dashboard or visit `/incident-replay`. A $1 ticket example explains the bet before the timeline: will GitHub's longest qualifying critical incident starting in November last at least one hour, but less than three? Follow the service trouble, public notice and recovery, then compare the recorded ticket prices. The built-in case works before the first scan and without network access. **Save offline replay** exports the interactive page for rehearsal or projection in any modern browser. Detailed charts, methodology and the evidence download remain available in expandable sections.
+Select **Incident Replay** in the dashboard or visit `/incident-replay`. It now opens with the reported journalist story from the talk and offers five sections:
+
+- **The story:** reported pressure on a journalist whose account mattered to a wager.
+- **The security bet:** the historical Hyperliquid exploit contract, its conditions and its NO outcome.
+- **The business impact:** Bonterra's documented payment disruption involving VGS.
+- **When security should care:** note a relevant bet, review a plausible opportunity to influence it and escalate when credible evidence supports a threat.
+- **GitHub timeline:** the original November 10 price comparison and source records.
+
+Use `?case=story`, `?case=hyperliquid`, `?case=impact`, `?case=security` or `?case=github` to open a section directly. The built-in cases work before the first scan and without network access. **Save offline replay** exports all five sections, including the GitHub evidence download, into `RaaScal_Watch_Incident_Replay_v0.10.3.html`. The page displays its app version and evidence date. A downloaded HTML file remains a fixed copy; download it again after an update.
+
+To launch the cases directly, run `bash start-raascal-replay.command`. Like the presentation launcher, this skips automatic market scans unless you explicitly enable them. Stop an older RaaScal Watch terminal with Control-C before launching the updated version. The repository's `RaaScal-Watch-Incident-Replay.html` is the same self-contained export, kept under its existing filename for compatibility.
+
+The reporter's account, the Hyperliquid contract and the Bonterra incident support different parts of the talk. The page distinguishes reported conduct, a historical financial incentive, operational impact and hypothetical threat analysis. It does not present an exploit or a related bet as the cause of the VGS incident.
+
+### Preserved GitHub evidence
+
+Open `/incident-replay?case=github` for the original timeline. A $1 ticket example explains the bet: will GitHub's longest qualifying critical incident starting in November last at least one hour, but less than three? Follow the service trouble, public notice and recovery, then compare the recorded ticket prices. Detailed charts, methodology and the evidence download remain available in expandable sections.
 
 The November 10 replay uses market 6598314 and preserves its original evidence. The recorded price was 25.5¢ before and after GitHub's first update. Around recovery it moved from 26¢ to 46¢, followed by 38.5¢ in the next observation. A separate trade record shows a purchase of 20 YES shares at 29¢ after recovery. Recorded prices and completed purchases are different kinds of evidence. This captured record does not establish advance knowledge, motive or a recurring pattern. The bet depended on the entire month's longest qualifying incident, not this outage alone.
 
@@ -297,7 +313,7 @@ Use the presentation launcher to open the cover slide:
 bash start-raascal-presentation.command
 ```
 
-The slides are at `http://127.0.0.1:8000/presentation#slide=1`. The dashboard remains at `http://127.0.0.1:8000/`, and its **Presentation** link returns to the deck. To save an offline copy, visit `/presentation?download=true`.
+The slides are at `http://127.0.0.1:8000/presentation#slide=1`. The dashboard remains at `http://127.0.0.1:8000/`, and its **Presentation** link returns to the deck. To save an offline copy, visit `/presentation?download=true`. The presentation's **Replay** link opens the talk cases at `/incident-replay`; the preserved GitHub timeline is at `/incident-replay?case=github`.
 
 A local `presentation/RaaScal_Watch_BSides_Presentation.html` overrides the bundled slides when present. The `presentation/` folder is ignored by Git so a private rehearsal copy can stay out of the public repository.
 

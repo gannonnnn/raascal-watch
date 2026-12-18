@@ -1,111 +1,98 @@
+{% set selected_case = active_case|default('story') %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Incident Replay · GitHub · RaaScal Watch</title>
+  <title>Talk Cases &amp; Incident Replay · RaaScal Watch</title>
   <style>{% include 'replay.css' %}</style>
+  <noscript><style>.case-panel[hidden]{display:block}.case-tabs,.case-next{display:none}.case-panel{margin-bottom:32px}</style></noscript>
 </head>
-<body>
+<body data-active-case="{{ selected_case }}">
 <header class="mast">
-  <div class="brand"><b aria-hidden="true">RW</b> RaaScal Watch <span>Incident replay</span></div>
-  {% if not standalone %}<nav aria-label="Replay actions"><a href="/incident-replay?download=true">Save offline replay</a><a href="/">Dashboard</a></nav>{% endif %}
+  <div class="brand"><b aria-hidden="true">RW</b> RaaScal Watch <span>Incident Replay</span></div>
+  {% if not standalone %}<nav aria-label="Replay actions"><a href="/incident-replay?case={{ selected_case }}&amp;download=true" id="offline-replay-link">Save offline replay</a><a href="/presentation#slide=1">Presentation</a><a href="/">Dashboard</a></nav>{% endif %}
 </header>
 <main>
-  <section class="hero" aria-labelledby="page-title">
-    <div class="intro">
-      <p class="eyebrow">A real outage. A real bet. &nbsp; / &nbsp; 10 Nov 2026</p>
-      <h1 id="page-title">Did the price move before GitHub announced the outage?</h1>
-      <p class="dek">Start with what people were betting on. Then compare the service failure, the public update and the recorded prices.</p>
+  <section class="briefing-intro" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">Someone Is Betting Against You</p>
+      <h1 id="page-title">When someone can profit from your incident</h1>
+      <p class="briefing-dek">A reported threat. A real security bet. The business cost of disruption. Follow the cases, then decide when security should take notice.</p>
     </div>
-    <aside class="ticket" aria-label="The bet explained">
-      <div class="ticket-top"><span>The YES ticket</span><strong>$1 <small>if it wins</small></strong></div>
-      <p class="ticket-question">“GitHub’s longest qualifying outage this November will last <em>1–3 hours.</em>”</p>
-      <p class="ticket-definition">A YES share works like a ticket: it pays <b>$1 if that answer is right</b>, or <b>$0 if it is wrong</b>. People buy and sell it before the result is known. Here, 1–3 hours means at least one hour and less than three.</p>
-      <p class="ticket-foot">Only certain serious outages count under the rules. The result depends on the longest qualifying incident <strong>starting in November</strong>. A longer incident later in the month could change the answer.</p>
+    <aside class="briefing-version" aria-label="Page version">
+      <span class="version-badge">v{{ app_version|default('0.10.3') }}</span>
+      <strong>Updated talk cases</strong>
+      <span>Research checked 18 Dec 2026</span>
+      {% if standalone %}<small>Saved offline copy</small>{% else %}<small>Built-in cases, available before a scan</small>{% endif %}
     </aside>
   </section>
 
-  <section class="replay" aria-labelledby="replay-title">
-    <div class="section-heading"><div><p class="eyebrow">Follow the sequence</p><h2 id="replay-title">Three moments. Different information.</h2></div><p>All times UTC · select a moment</p></div>
-    <div class="switcher" role="group" aria-label="Choose a moment in the incident">
-      {% for v in views %}
-      <input class="selector" type="radio" name="clock" id="pick-{{ v.key }}" aria-controls="frame-{{ v.key }}" {% if v.key == 'notice' %}checked{% endif %}>
-      <label class="step-label {{ 'context-label' if v.key == 'reference' else '' }}" for="pick-{{ v.key }}">
-        {% if v.key == 'reference' %}<span>Compare a week earlier</span><small>Nov 3 · background context</small>
-        {% else %}<span class="step-number" aria-hidden="true">{{ loop.index }}</span><span class="step-copy"><strong>{{ v.title }}</strong><small>{{ '≈ ' if v.key == 'onset' }}{{ v.time[:5] }} <span>UTC</span></small></span>{% endif %}
-      </label>
-      {% endfor %}
-      <div class="time-gaps" aria-label="Elapsed time between the three moments">
-        <p><span aria-hidden="true">↳</span> About <strong>71 minutes</strong> before GitHub’s first status update</p>
-        <p><span aria-hidden="true">↳</span> <strong>1 hour 44 minutes</strong> on the official incident clock</p>
-      </div>
+  <nav class="case-tabs" id="case-navigation" role="tablist" aria-label="Choose a talk case">
+    {% for key, number, label, caption in [('story','01','Pressure on a reporter','The opening story'),('hyperliquid','02','A bet on an exploit','The financial interest'),('impact','03','The cost of disruption','The business consequence'),('security','04','When security should act','The practical response'),('github','05','GitHub price replay','Historical comparison')] %}
+    <button type="button" class="case-tab" id="tab-{{ key }}" role="tab" data-case="{{ key }}" aria-controls="case-{{ key }}" aria-selected="{{ 'true' if selected_case == key else 'false' }}" tabindex="{{ '0' if selected_case == key else '-1' }}"><span class="case-tab-number" aria-hidden="true">{{ number }}</span><span><strong>{{ label }}</strong><small>{{ caption }}</small></span></button>
+    {% endfor %}
+  </nav>
 
-      {% for v in views %}
-      <article class="frame" id="frame-{{ v.key }}" aria-labelledby="story-{{ v.key }}">
-        <div class="frame-intro">
-          <p class="eyebrow">{{ v.day }} · {{ '≈ ' if v.key == 'onset' }}{{ v.time[:5] }} UTC</p>
-          <h3 id="story-{{ v.key }}">{{ v.story_title }}</h3>
-          <p class="annotation">{{ v.story_text }}</p>
-        </div>
-
-        <div class="price-story {{ 'three-prices' if v.key == 'resolved' and v.next_reading else '' }}" aria-label="Recorded ticket prices around this moment">
-          {% for p in v.pair %}
-          <div class="price-card {{ 'after-price' if loop.last else '' }}">
-            <p>{{ 'Before' if loop.first else 'After' }} <span>{{ 'the public update' if v.key == 'notice' else ('GitHub marked it resolved' if v.key == 'resolved' else ('the estimated start' if v.key == 'onset' else 'the comparison time')) }}</span></p>
-            <strong>{{ p.value }}</strong>
-            <small>{{ p.range }} UTC</small>
-          </div>
-          {% if loop.first %}<span class="price-connector" aria-hidden="true">{{ '→' if v.key == 'resolved' else '=' }}</span>{% endif %}
-          {% endfor %}
-          {% if v.key == 'resolved' and v.next_reading %}<span class="price-connector later-connector" aria-hidden="true">→</span><div class="price-card next-price"><p>Then <span>the next reading</span></p><strong>{{ v.next_reading.value }}</strong><small>{{ v.next_reading.range }} UTC</small></div>{% endif %}
-        </div>
-
-        <div class="finding {{ 'finding-moved' if v.key == 'resolved' else '' }}"><span class="finding-mark" aria-hidden="true">{{ '↗' if v.key == 'resolved' else '—' }}</span><div><strong>{{ v.result_label }}</strong><p>{{ v.result_detail }}</p></div></div>
-        <p class="price-note">These are historical <strong>YES-ticket price readings</strong>. They do not show that anyone could buy or sell at those exact prices. Completed trades are listed below.</p>
-
-        <details class="chart-details">
-          <summary>See the price chart and recorded trades <span>30 minutes before and after this moment</span></summary>
-          <div class="chart">
-            <svg viewBox="0 0 710 210" role="img" aria-labelledby="chart-{{ v.key }}">
-              <title id="chart-{{ v.key }}">Recorded YES-ticket prices and completed YES trades, thirty minutes either side of {{ v.title }}. Prices use the full zero to one hundred cent scale.</title>
-              {% for y, label in [(38,'100¢'),(71,'75¢'),(104,'50¢'),(137,'25¢'),(170,'0¢')] %}<line class="grid" x1="57" x2="682" y1="{{ y }}" y2="{{ y }}"/><text class="axis" x="46" y="{{ y+4 }}" text-anchor="end">{{ label }}</text>{% endfor %}
-              <line class="anchor" x1="369.5" x2="369.5" y1="31" y2="176"/><text class="anchortext" x="369.5" y="20" text-anchor="middle">{{ v.title }}</text>
-              {% for m in v.marks %}<line class="bucket" x1="{{ m.x }}" x2="{{ m.end }}" y1="{{ m.y }}" y2="{{ m.y }}"><title>{{ m.time }} UTC · {{ m.value }} · recorded five-minute YES price</title></line>{% endfor %}
-              {% for f in v.fills if f.outcome == 'Yes' %}<circle cx="{{ f.x }}" cy="{{ f.y }}" r="5.4" class="fill"><title>{{ f.time }} UTC · {{ f.size|int if f.size == f.size|int else f.size }} YES shares at {{ f.value }}</title></circle>{% endfor %}
-              {% for x,t in v.ticks %}<text class="axis" x="{{ x }}" y="194" text-anchor="middle">{{ t }}</text>{% endfor %}
-            </svg>
-          </div>
-          <div class="legend"><span><i></i>Recorded price in each five-minute interval</span><span><i class="dot"></i>Completed YES trade</span></div>
-          <div class="trade-record"><div><p>Recorded trades in this hour</p><strong>{{ v.fills|length if v.complete else 'Unknown' }}</strong></div><p>{% if v.fills %}{% for f in v.fills %}{{ f.time }} UTC · {{ f.side|capitalize }} of {{ f.size|int if f.size == f.size|int else f.size }} {{ f.outcome|upper }} shares at {{ f.value }} each.{{ ' ' if not loop.last }}{% endfor %}{% else %}{{ 'No trades were returned in the retrieved feed for this one-hour window.' if v.complete else 'The available trade records do not cover this full hour.' }}{% endif %} This is a count from the retrieved feed, not proof of all activity everywhere.</p></div>
-          <p class="technical-note">Exact comparison time: {{ v.time }} UTC. {% for p in v.pair %}{{ p.label }} reading: {{ p.range }} UTC; its nearest edge is {{ p.gap }} from that time. {{ ' ' if not loop.last }}{% endfor %}Only full five-minute intervals are compared; the chart leaves missing intervals empty.</p>
-        </details>
-      </article>
-      {% endfor %}
+  <section class="case-panel" id="case-story" role="tabpanel" aria-labelledby="tab-story" tabindex="-1" {% if selected_case != 'story' %}hidden{% endif %}>
+    <div class="case-topline"><span class="evidence-badge">Reported conduct</span><span>Firsthand account published 16 March 2026</span></div>
+    <h2 class="case-title" tabindex="-1">His reporting mattered to someone else’s bet</h2>
+    <p class="case-lead">Journalist Emanuel Fabian described people pressuring him to change a report about an Iranian missile impact. They believed the wording could help their Polymarket bet win.</p>
+    <div class="report-sequence" aria-label="Sequence described in Fabian’s account">
+      <div><span class="sequence-index">01</span><h3>He reports an event</h3><p>His account describes a missile impact on March 10.</p></div>
+      <div><span class="sequence-index">02</span><h3>Bettors seek a rewrite</h3><p>They want the report changed to describe intercepted debris.</p></div>
+      <div class="sequence-pressure"><span class="sequence-index">03</span><h3>The pressure escalates</h3><p>Fabian reports harassment and death threats.</p></div>
     </div>
+    <div class="case-question"><p class="eyebrow">Bring it into your organization</p><h3>Who writes your incident updates?</h3><p>A contract may rely on a status page, breach statement or recovery announcement. That can make the people and accounts publishing those records relevant to a security review.</p></div>
+    <p class="case-boundary">This is Fabian’s account of reported pressure. It describes attempts to alter reporting, without establishing that those attempts changed the market’s result.</p>
+    <div class="case-bottom"><p class="case-sources">Source: <a href="https://www.timesofisrael.com/gamblers-trying-to-win-a-bet-on-polymarket-are-vowing-to-kill-me-if-i-dont-rewrite-an-iran-missile-story/" target="_blank" rel="noopener noreferrer">Emanuel Fabian’s firsthand account</a></p><button type="button" class="case-next" data-case-target="hyperliquid">Continue to the security bet <span aria-hidden="true">→</span></button></div>
   </section>
 
-  <section class="explanation" aria-labelledby="analogy-title">
-    <div class="analogy"><p class="eyebrow">A familiar comparison</p><h2 id="analogy-title">Think of a bet on the longest train delay this month.</h2><p>Passengers may notice trouble before the station board changes. But the bet uses the railway’s official times to decide how long the delay lasted.</p><p>Here, GitHub’s status record is that board. <strong>When people first felt the outage and when the official clock started are different questions.</strong></p></div>
-    <div class="rules"><p class="eyebrow">How this bet is decided</p><h3>The official record sets the clock.</h3><p>The published rules measure from GitHub’s official incident start to its resolution. Only incidents that meet the rules’ “critical” severity requirement count.</p><p>Scheduled maintenance and outages limited to the specified Copilot components are excluded. The report saved after the event labels this incident critical; we still need copies saved at the time to confirm the label at resolution and the exact rules traders saw that day.</p></div>
+  <section class="case-panel" id="case-hyperliquid" role="tabpanel" aria-labelledby="tab-hyperliquid" tabindex="-1" {% if selected_case != 'hyperliquid' %}hidden{% endif %}>
+    <div class="case-topline"><span class="evidence-badge">Historical contract</span><span>Deadline: 31 January 2025</span></div>
+    <h2 class="case-title" tabindex="-1">A real bet on a security exploit</h2>
+    <p class="case-lead">Hyperliquid is a blockchain platform for crypto trading and financial applications. This contract put money on a qualifying exploit of the platform itself.</p>
+    <div class="contract-exhibit">
+      <div class="contract-question"><p class="eyebrow">The actual market question</p><h3>Hyperliquid exploit<br>before February?</h3><p>A qualifying exploit had to occur by January 31, 2025. Ordinary downtime alone would not satisfy the rules.</p></div>
+      <div class="contract-stats"><div><span>Historical result</span><strong class="contract-result">Resolved NO</strong></div><div><strong>$744K</strong><span>About this much total trading activity</span></div></div>
+    </div>
+    <p class="case-boundary">Trading activity is the value of trades over the market’s life. It is not a prize pool, an attacker’s payout or proof that an attack would be profitable.</p>
+    <div class="payout-explainer"><div><p class="eyebrow">How a bet pays</p><h3>Think of a YES share as a ticket</h3><p>Illustrative purchase price, before fees.</p></div><div class="payout-step"><span>You pay</span><strong>20¢</strong><small>for one YES share</small></div><div class="payout-step"><span>If the answer is YES</span><strong>$1</strong><small>80¢ above your purchase price</small></div><div class="payout-step"><span>If the answer is NO</span><strong>$0</strong><small>you lose the 20¢ you paid</small></div></div>
+    <details class="case-details"><summary>Which exploit and evidence would count?</summary><p>The rules concerned Hyperliquid itself and excluded exploits of protocols built on it. They named the Rekt News leaderboard as the primary source, with alternative sources if its validity or availability was ambiguous. The contract resolved NO.</p></details>
+    <div class="case-question"><p class="eyebrow">The security question</p><h3>Who could know early, affect the event, or shape the record?</h3><p>The named system, outcome and deadline give a defender something concrete to assess. This historical contract does not establish that anyone manipulated it.</p></div>
+    <div class="case-bottom"><p class="case-sources">Sources: <a href="https://polymarket.com/event/hyperliquid-exploit-before-february/hyperliquid-exploit-before-february" target="_blank" rel="noopener noreferrer">Historical contract and rules</a><a href="https://hyperliquid.gitbook.io/hyperliquid-docs/about-hyperliquid/hyperliquid-101-for-non-crypto-audiences" target="_blank" rel="noopener noreferrer">Hyperliquid documentation</a><a href="https://help.polymarket.com/en/articles/13364060-what-is-polymarket" target="_blank" rel="noopener noreferrer">Share and payout mechanics</a></p><button type="button" class="case-next" data-case-target="impact">Continue to business impact <span aria-hidden="true">→</span></button></div>
   </section>
 
-  <section class="takeaway" aria-labelledby="takeaway-title"><p class="eyebrow">Why a security team should care</p><h2 id="takeaway-title">Early knowledge could matter. This record does not show someone used it.</h2><div class="takeaway-grid"><div><span>01</span><h3>Who could know first?</h3><p>A person experiencing the failure could notice it before the provider posts an update. The earliest independent public report is still unknown.</p></div><div><span>02</span><h3>Who shapes the official record?</h3><p>The reported start, recovery and severity can affect how an outage fits the betting rules.</p></div><div><span>03</span><h3>What would support a stronger claim?</h3><p>More complete trading records, dated public reports and evidence connecting a trade to someone’s knowledge.</p></div></div><p class="takeaway-close">This case does not establish insider trading, intent or a repeatable warning signal.</p></section>
+  <section class="case-panel" id="case-impact" role="tabpanel" aria-labelledby="tab-impact" tabindex="-1" {% if selected_case != 'impact' %}hidden{% endif %}>
+    <div class="case-topline"><span class="evidence-badge">Documented operational impact</span><span>Bonterra, 15–16 December 2026</span></div>
+    <h2 class="case-title" tabindex="-1">The service recovered. Failed donations still needed another try.</h2>
+    <p class="case-lead">Bonterra attributed failures involving newly entered card details on affected donation products to an incident at Very Good Security, or VGS.</p>
+    <div class="impact-exhibit"><div class="impact-duration"><strong>22½<span>hours</span></strong><p>Approximate affected period</p><small>Dec 15, 2:30 p.m. to Dec 16, 1:00 p.m. ET</small></div><div class="impact-steps"><div><span>01</span><p>A donor tries to enter a card or submit a donation</p></div><div><span>02</span><p>The affected payment flow fails</p></div><div><span>03</span><p>After recovery, the donor must return and retry</p></div></div></div>
+    <div class="impact-scope"><div><h3>Other payment methods continued</h3><p>Saved cards, digital wallets, ACH and existing recurring gifts continued to process.</p></div><div><h3>Recovery did not replay failed gifts</h3><p>Bonterra said failed new donations would not be automatically reprocessed. Donors had to resubmit them.</p></div></div>
+    <p class="case-boundary">The public notice establishes a disruption and its affected payment flows. It does not provide a verified dollar-loss total or establish an attack or connection to a bet.</p>
+    <div class="cost-context"><strong>$400B<span>annual estimate</span></strong><p>For broader context, Oxford Economics and Splunk estimated the annual cost of unplanned downtime across the Global 2000 in 2024. This is a population estimate, separate from the Bonterra or VGS incident.</p></div>
+    <div class="case-bottom"><p class="case-sources">Sources: <a href="https://community.bonterratech.com/bonterra-incident-updates-114/resolved-credit-card-payments-disruption-december-15-16-2026-4422" target="_blank" rel="noopener noreferrer">Bonterra incident notice and recovery FAQ</a><a href="https://www.oxfordeconomics.com/resource/the-hidden-costs-of-downtime-the-400b-problem-facing-the-global-2000/" target="_blank" rel="noopener noreferrer">2024 downtime estimate</a></p><button type="button" class="case-next" data-case-target="security">Continue to the security response <span aria-hidden="true">→</span></button></div>
+  </section>
 
-  <details class="method"><summary>Evidence, limitations and source records</summary><div class="audit">
-    <h3>What was actually captured?</h3>
-    <p>Evidence captured {{ case.sources[0].retrieved_at[:10] }}. The incident extract runs from 14:00 to 19:00 UTC on November 10. It returned one completed trade: a purchase of 20 YES shares at 29¢ each, after GitHub marked the incident resolved. Price readings and completed trades come from separate Polymarket feeds.</p>
-    <p>The price did not change in the readings immediately around the first GitHub status update: 25.5¢ before and 25.5¢ after. Around resolution, the comparable readings were 26¢ and 46¢, followed by 38.5¢. The higher reading followed public news; the data cannot tell us why it changed. The bet concerned the longest qualifying incident in the whole month.</p>
-    <h3>What is still unknown?</h3>
-    <p>The earliest independent public report of user-visible trouble is unknown. The estimated 15:00 UTC onset comes from GitHub’s resolution report, revised November 13. We do not have an archived copy of the rule wording in effect on November 10 or confirmation of the incident’s severity at resolution. The version of the rules captured later uses GitHub’s official incident start and resolution times, requires critical impact and excludes scheduled maintenance and incidents limited to specified Copilot components. Those captured rules also exclude revisions made after the incident was marked resolved.</p>
-    <p>This particular 1–3 hour bet accepted orders on November 2. The prior-week extract uses the same bet and the same weekday and UTC time. It is background context: the contract was younger and other news or incidents could differ. The historical order book was not captured, so these price readings do not establish how much could have been bought or sold at those prices.</p>
-    <h3>How the comparisons work</h3>
-    <p>Five-minute price buckets and taker-side executions are separate source records. The chart’s price type beyond the published bucket is unspecified. Each comparison uses the closest bucket wholly before and wholly after the checkpoint, each within five minutes of its nearest edge. Overlapping buckets, exact ticks and settlement rows are excluded. Gaps remain visible. Both five-hour extracts end at 19:00 UTC, exclusive.</p>
-    <dl><dt>Event / specific bet</dt><dd>{{ case.event_id }} / {{ case.market_id }}</dd><dt>Condition ID</dt><dd>{{ case.condition_id }}</dd><dt>YES token</dt><dd>{{ case.yes_token }}</dd></dl>
-    <p class="source-links"><a href="{{ case.market_url }}">Bet and resolution rules</a><a href="https://www.githubstatus.com/incidents/{{ case.incident_id }}">GitHub incident report</a></p>
-    <p><a download="github-november-evidence.json" href="{{ data_uri }}">Download the observations and source log (JSON)</a></p>
-  </div></details>
-  <footer>RaaScal Watch <span>Historical evidence · GitHub, November 2026</span></footer>
+  <section class="case-panel" id="case-security" role="tabpanel" aria-labelledby="tab-security" tabindex="-1" {% if selected_case != 'security' %}hidden{% endif %}>
+    <div class="case-topline"><span class="evidence-badge">A practical review threshold</span><span>Proposed framework for security and IT teams</span></div>
+    <h2 class="case-title" tabindex="-1">When should security take notice?</h2>
+    <p class="security-threshold">If someone can win money from a failure your team is responsible for preventing or responding to, that bet belongs on your radar.</p>
+    <div class="response-levels"><section><span class="response-number">01</span><h3>Note it</h3><strong>The outcome matters to you</strong><p>It affects your organization, a system you protect or a critical supplier. Save the exact question, deadline and rules. Identify who should review it.</p></section><section><span class="response-number">02</span><h3>Review it</h3><strong>Someone could plausibly influence it</strong><p>Identify a specific access path, decision or publishing role that could affect the event or the evidence used to settle the bet.</p></section><section><span class="response-number">03</span><h3>Escalate it</h3><strong>Credible evidence supports a threat</strong><p>A threat message, suspicious access or pressure to alter an incident report warrants the appropriate existing security process.</p></section></div>
+    <div class="security-example"><p class="eyebrow">A hypothetical example</p><h3>A bet on your login provider having an outage</h3><p>You depend on that provider, so record the contract. Check which services and official records its rules concern. If credible threats or suspicious activity emerge, use your normal incident process. You do not need to establish a bettor’s motive before responding to a credible threat.</p></div>
+    <div class="case-question"><h3>Does this give you a reason to check something you already protect?</h3><p>A price spike can prompt a closer look. The listing or price alone does not establish an attack. Protect relevant access, preserve accurate records and keep customer communications truthful.</p></div>
+    <div class="case-bottom"><p class="case-sources">RaaScal Watch review framework. These are proposed assessment criteria, not an established industry standard.</p><button type="button" class="case-next case-next-secondary" data-case-target="github">Open the historical GitHub comparison <span aria-hidden="true">→</span></button></div>
+  </section>
+
+  <section class="case-panel github-panel" id="case-github" role="tabpanel" aria-labelledby="tab-github" tabindex="-1" {% if selected_case != 'github' %}hidden{% endif %}>
+    <div class="case-topline"><span class="evidence-badge">Historical price comparison</span><span>Supporting case, November 2026</span></div>
+    <p class="github-context">This preserved extract shows no early price signal around the first GitHub notice. Use it to examine timing and evidence limits.</p>
+    {% include 'replay_github.html' %}
+    <div class="case-bottom"><p class="case-sources">The frozen GitHub observations are retained with their original source records.</p><button type="button" class="case-next case-next-secondary" data-case-target="story">Return to the opening story <span aria-hidden="true">↑</span></button></div>
+  </section>
+
+  <footer class="casebook-footer"><span>RaaScal Watch <strong>v{{ app_version|default('0.10.3') }}</strong></span><span>Research checked 18 December 2026{% if standalone %} · Saved offline copy{% endif %}</span></footer>
 </main>
+<script>{% include 'replay_casebook.js' %}</script>
 </body>
 </html>

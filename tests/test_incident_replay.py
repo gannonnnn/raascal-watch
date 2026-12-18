@@ -1,11 +1,14 @@
 import asyncio
 import base64
 from dataclasses import replace
+import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from raascal_watch import __version__
 from raascal_watch.collectors import PolymarketCollector
 from raascal_watch.db import Database
 from raascal_watch.replay import (
@@ -19,6 +22,9 @@ from raascal_watch.settings import get_settings
 
 
 def test_replay_preserves_source_identity_and_observed_result():
+    assert hashlib.sha256(CASE_FILE.read_bytes()).hexdigest() == (
+        "458b4ffd946cedc9a573dd5165c84228e8cbe71be181ba77e466e45ca06fdbf4"
+    )
     replay = build_replay()
     case = replay["case"]
     assert json.loads(base64.b64decode(replay["data_uri"].split(",")[1])) == case
@@ -103,7 +109,7 @@ def test_replay_reachable_from_empty_dashboard_and_exact_field_note(
         for c in db.list_contract_groups(view="active")["contracts"]:
             page = client.get(f"/field-note/{c['market_id']}")
             assert page.is_success
-            assert ('href="/incident-replay"' in page.text) == (
+            assert ('href="/incident-replay?case=github"' in page.text) == (
                 c["external_id"] == case["market_id"]
             )
         assert len(db.list_contract_groups(view="active")["contracts"]) == 2
@@ -113,3 +119,81 @@ def test_replay_reachable_from_empty_dashboard_and_exact_field_note(
             "Download the observations" in page.text
             and "Save offline replay" not in page.text
         )
+
+
+class ReplayPage(HTMLParser):
+    """Inspect the selected case and the dependencies of an offline export."""
+
+    def __init__(self, html):
+        super().__init__()
+        self.active_case = None
+        self.panels = {}
+        self.asset_urls = []
+        self.evidence_uri = None
+        self.feed(html)
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "body":
+            self.active_case = attrs.get("data-active-case")
+        if tag == "section" and "case-panel" in attrs.get("class", "").split():
+            self.panels[attrs["id"]] = "hidden" not in attrs
+        if tag in {"script", "img", "iframe", "audio", "video", "source"} and attrs.get("src"):
+            self.asset_urls.append(attrs["src"])
+        if tag == "link" and "stylesheet" in attrs.get("rel", ""):
+            self.asset_urls.append(attrs.get("href", ""))
+        if tag == "a" and attrs.get("download") == "github-november-evidence.json":
+            self.evidence_uri = attrs.get("href")
+
+
+def test_talk_cases_select_without_database_and_reject_unknown_case():
+    import raascal_watch.app as app_module
+
+    client = TestClient(app_module.app)
+    try:
+        default = client.get("/incident-replay")
+        assert default.status_code == 200
+        assert default.headers["cache-control"] == "no-store"
+        assert f"v{__version__}" in default.text
+        default_page = ReplayPage(default.text)
+        assert default_page.active_case == "story"
+        assert default_page.panels == {
+            "case-story": True,
+            "case-hyperliquid": False,
+            "case-impact": False,
+            "case-security": False,
+            "case-github": False,
+        }
+        for key in ("hyperliquid", "impact", "security", "github"):
+            response = client.get("/incident-replay", params={"case": key})
+            assert response.status_code == 200
+            page = ReplayPage(response.text)
+            assert page.active_case == key
+            assert [panel for panel, visible in page.panels.items() if visible] == [f"case-{key}"]
+        assert client.get("/incident-replay?case=unknown").status_code == 422
+    finally:
+        client.close()
+
+
+def test_offline_export_keeps_every_case_and_unchanged_evidence():
+    import raascal_watch.app as app_module
+
+    client = TestClient(app_module.app)
+    try:
+        response = client.get("/incident-replay", params={"case": "security", "download": "true"})
+        assert response.status_code == 200
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["content-disposition"] == (
+            f'attachment; filename="RaaScal_Watch_Incident_Replay_v{__version__}.html"'
+        )
+        page = ReplayPage(response.text)
+        assert page.active_case == "security"
+        assert set(page.panels) == {
+            "case-story", "case-hyperliquid", "case-impact", "case-security", "case-github"
+        }
+        assert not page.asset_urls
+        assert page.evidence_uri is not None
+        assert base64.b64decode(page.evidence_uri.split(",", 1)[1]) == CASE_FILE.read_bytes()
+        assert "Save offline replay" not in response.text
+    finally:
+        client.close()
